@@ -19,5 +19,6 @@ public class NewMatchServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String playerOne = req.getParameter("playerOne");
         String playerTwo = req.getParameter("playerTwo");
+        int a = 123;
     }
 }
