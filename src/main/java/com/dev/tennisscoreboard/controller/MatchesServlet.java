@@ -13,6 +13,6 @@ import java.io.IOException;
 public class MatchesServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.getRequestDispatcher(JSPUtil.getHTMLFile("matches")).forward(req, resp);
+        req.getRequestDispatcher(JSPUtil.getJSPPath("matches")).forward(req, resp);
     }
 }

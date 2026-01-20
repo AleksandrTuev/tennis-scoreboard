@@ -13,13 +13,14 @@ import java.io.IOException;
 public class NewMatchServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.getRequestDispatcher(JSPUtil.getHTMLFile("new-match")).forward(req, resp);
+        req.getRequestDispatcher(JSPUtil.getJSPPath("new-match")).forward(req, resp);
+//        req.getRequestDispatcher("/test.jsp").forward(req, resp);
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String playerOne = req.getParameter("playerOne");
         String playerTwo = req.getParameter("playerTwo");
-        int a = 123;
+//        int a = 123;
     }
 }
