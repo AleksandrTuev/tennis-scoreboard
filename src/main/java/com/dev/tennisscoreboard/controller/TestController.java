@@ -10,15 +10,16 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 @WebServlet("/test")
-public class TastController extends HttpServlet {
+public class TestController extends HttpServlet {
     private final TestService testService = TestService.getInstance();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        resp.setContentType("text/html");
-        resp.setCharacterEncoding("UTF-8");
-
-        testService.getAll().forEach(System.out::println);
+//        resp.setContentType("text/html");
+//        resp.setCharacterEncoding("UTF-8");
+//
+//        testService.getAll().forEach(System.out::println);
+        req.getRequestDispatcher("/test.jsp").forward(req, resp);
 
     }
 
