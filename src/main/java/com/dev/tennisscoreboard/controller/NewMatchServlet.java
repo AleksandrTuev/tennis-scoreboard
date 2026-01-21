@@ -1,5 +1,6 @@
 package com.dev.tennisscoreboard.controller;
 
+import com.dev.tennisscoreboard.service.NewMatchService;
 import com.dev.tennisscoreboard.util.JSPUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -19,8 +20,11 @@ public class NewMatchServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String playerOne = req.getParameter("playerOne");
-        String playerTwo = req.getParameter("playerTwo");
-//        int a = 123;
+        String playerOne = req.getParameter("playerOne").toLowerCase().trim();
+        String playerTwo = req.getParameter("playerTwo").toLowerCase().trim();
+
+        NewMatchService.getInstance().createNewMatch(playerOne, playerTwo);
+
+
     }
 }
