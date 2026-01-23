@@ -23,8 +23,9 @@ public class NewMatchServlet extends HttpServlet {
         String playerOne = req.getParameter("playerOne").toLowerCase().trim();
         String playerTwo = req.getParameter("playerTwo").toLowerCase().trim();
 
-        NewMatchService.getInstance().createNewMatch(playerOne, playerTwo);
-
-
+        String matchId = NewMatchService.getInstance().createNewMatch(playerOne, playerTwo);
+        //todo получить id матче и сделать переход на
+        // /match-score?uuid=$match_id
+        resp.sendRedirect("match-score?uuid=" + matchId);
     }
 }

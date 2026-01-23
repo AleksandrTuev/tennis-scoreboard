@@ -1,7 +1,10 @@
 package com.dev.tennisscoreboard.service;
 
 import com.dev.tennisscoreboard.dao.NewMatchDao;
+import com.dev.tennisscoreboard.model.Match;
 import com.dev.tennisscoreboard.model.Player;
+
+import java.util.UUID;
 
 public class NewMatchService {
     private static final NewMatchService INSTANCE = new NewMatchService();
@@ -12,7 +15,7 @@ public class NewMatchService {
         return INSTANCE;
     }
 
-    public void createNewMatch(final String namePlayer1,final String namePlayer2) {
+    public String createNewMatch(final String namePlayer1,final String namePlayer2) {
         try {
             if (isPlayerExists(namePlayer1)) {
                 throw new IllegalArgumentException("Player " + namePlayer1 + " exist");
@@ -21,12 +24,13 @@ public class NewMatchService {
                 throw new IllegalArgumentException("Player " + namePlayer2 + " exist");
             }
 
-            System.out.println(createPlayer(namePlayer1));
-            System.out.println(createPlayer(namePlayer2));
-            int q = 123;
+            UUID uuid = UUID.randomUUID();
+            Player player1 = createPlayer(namePlayer1);
+            Player player2 = createPlayer(namePlayer2);
+            Match match = new Match(uuid, player1.id(), player2.id());
+            OngoingMatchesService.getInstance().saveMatch(match);
+            return uuid.toString();
 
-
-            //todo
         } catch (IllegalArgumentException e) {
             throw new RuntimeException(e);
         }
@@ -37,6 +41,7 @@ public class NewMatchService {
     }
 
     public Player createPlayer(String namePlayer) {
+        //todo возвращается объект, но при создании матча используется только id
         int id = NewMatchDao.getInstance().savePlayer(namePlayer);
         return new Player(id, namePlayer);
     }
