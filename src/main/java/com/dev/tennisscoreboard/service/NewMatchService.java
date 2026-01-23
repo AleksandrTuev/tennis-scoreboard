@@ -12,7 +12,7 @@ public class NewMatchService {
         return INSTANCE;
     }
 
-    public void createNewMatch(String namePlayer1, String namePlayer2) {
+    public void createNewMatch(final String namePlayer1,final String namePlayer2) {
         try {
             if (isPlayerExists(namePlayer1)) {
                 throw new IllegalArgumentException("Player " + namePlayer1 + " exist");
@@ -33,12 +33,11 @@ public class NewMatchService {
     }
 
     public boolean isPlayerExists(String namePlayer) {
-        //todo
-        return false;
+        return NewMatchDao.getInstance().findByName(namePlayer).isPresent();
     }
 
-    public Player createPlayer(final String namePlayer) {
-        int id = NewMatchDao.getInstance().createPlayer(namePlayer);
+    public Player createPlayer(String namePlayer) {
+        int id = NewMatchDao.getInstance().savePlayer(namePlayer);
         return new Player(id, namePlayer);
     }
 }
