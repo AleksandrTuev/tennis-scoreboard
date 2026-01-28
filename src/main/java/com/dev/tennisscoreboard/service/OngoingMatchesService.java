@@ -23,4 +23,16 @@ public class OngoingMatchesService {
     public void saveMatch(final Match match) {
         ongoingMatches.put(match.getId(), match);
     }
+
+    public Match getMatch(final UUID id) {
+        return ongoingMatches.get(id);
+    }
+
+    public void deleteMatch(final UUID id) {
+        ongoingMatches.remove(id);
+    }
+
+    public boolean existsMatch(final UUID id) {
+        return ongoingMatches.containsKey(id);
+    }
 }

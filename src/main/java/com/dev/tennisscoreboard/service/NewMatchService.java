@@ -27,7 +27,7 @@ public class NewMatchService {
             UUID uuid = UUID.randomUUID();
             Player player1 = createPlayer(namePlayer1);
             Player player2 = createPlayer(namePlayer2);
-            Match match = new Match(uuid, player1.id(), player2.id());
+            Match match = new Match(uuid, player1, player2);
             OngoingMatchesService.getInstance().saveMatch(match);
             return uuid.toString();
 

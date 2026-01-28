@@ -48,21 +48,36 @@
         </thead>
         <tbody>
         <tr class="player1">
-          <td class="table-text">Rafael Nadal</td>
-          <td class="table-text">2</td>
-          <td class="table-text">4</td>
-          <td class="table-text">40</td>
+<%--          <td class="table-text">Rafael Nadal</td>--%>
+          <td class="table-text">${requestScope.playerOne.name}</td>
+          <td class="table-text">${requestScope.match.player1Sets}</td>
+          <td class="table-text">${requestScope.match.player1Games}</td>
+          <td class="table-text">${requestScope.match.player1Points}</td>
+<%--          <td class="table-text">--%>
+<%--            <div class="score-btn">Score</div>--%>
+<%--          </td>--%>
           <td class="table-text">
-            <div class="score-btn">Score</div>
+              <form action="match-score" method="post">
+                  <input type="hidden" name="uuid" value="${requestScope.match.id}">
+                  <input type="hidden" name="playerId" value="${requestScope.playerOne.id}">
+<%--                  <div class="score-btn">Score</div>--%>
+                  <button type="submit" class="score-btn">Score</button>
+              </form>
           </td>
         </tr>
         <tr class="player2">
-          <td class="table-text">Roger Federer</td>
-          <td class="table-text">2</td>
-          <td class="table-text">3</td>
-          <td class="table-text">15</td>
+<%--          <td class="table-text">Roger Federer</td>--%>
+          <td class="table-text">${requestScope.playerTwo.name}</td>
+          <td class="table-text">${requestScope.match.player2Sets}</td>
+          <td class="table-text">${requestScope.match.player2Games}</td>
+          <td class="table-text">${requestScope.match.player2Points}</td>
           <td class="table-text">
-            <div class="score-btn">Score</div>
+            <form action="match-score" method="post">
+                <input type="hidden" name="uuid" value="${requestScope.match.id}">
+                <input type="hidden" name="playerId" value="${requestScope.playerTwo.id}">
+<%--                <div class="score-btn">Score</div>--%>
+                <button type="submit" class="score-btn">Score</button>
+            </form>
           </td>
         </tr>
         </tbody>
