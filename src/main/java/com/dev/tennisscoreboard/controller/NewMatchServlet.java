@@ -13,7 +13,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-@WebServlet ("/new-match")
+@WebServlet("/new-match")
 public class NewMatchServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -31,6 +31,7 @@ public class NewMatchServlet extends HttpServlet {
 
             String matchId = NewMatchService.getInstance()
                     .createNewMatch(Converter.convertNameForSql(playerOne), Converter.convertNameForSql(playerTwo));
+
             req.setAttribute("matchId", matchId);
             resp.sendRedirect("match-score?uuid=" + matchId);
         } catch (ValidationException e) {

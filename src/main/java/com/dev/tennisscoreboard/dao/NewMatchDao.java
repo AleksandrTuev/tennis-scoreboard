@@ -26,16 +26,17 @@ public class NewMatchDao {
             preparedStatement.setString(1, name);
             preparedStatement.executeUpdate();
 
-            ResultSet resultSet = preparedStatement.getGeneratedKeys();
-            int id = 0;
+            //todo блок try для ResultSet если connection будет один
+            try (ResultSet resultSet = preparedStatement.getGeneratedKeys()){
+                int id = 0;
 
-            while (resultSet.next()) {
-                id = resultSet.getInt(1);
-                break;
+                if (resultSet.next()) {
+                    id = resultSet.getInt(1);
+                }
+                return id;
             }
-            return id;
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Error saving new player", e);
         }
     }
 
@@ -43,15 +44,17 @@ public class NewMatchDao {
         try (Connection connection = ConnectionManager.get();
         PreparedStatement preparedStatement = connection.prepareStatement(FIND_BY_NAME)) {
             preparedStatement.setString(1, name);
-            ResultSet resultSet = preparedStatement.executeQuery();
 
-            Optional<Player> player = Optional.empty();
-            if (resultSet.next()) {
-                player = Optional.of(new Player(resultSet.getInt("id"), resultSet.getString("name")));
+            //todo блок try для ResultSet если connection будет один
+            try(ResultSet resultSet = preparedStatement.executeQuery()){
+                Optional<Player> player = Optional.empty();
+                if (resultSet.next()) {
+                    player = Optional.of(new Player(resultSet.getInt("id"), resultSet.getString("name")));
+                }
+                return player;
             }
-            return player;
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Error finding player by name", e);
         }
     }
 }
