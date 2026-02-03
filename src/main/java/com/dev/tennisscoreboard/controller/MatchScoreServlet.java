@@ -16,16 +16,25 @@ import java.util.UUID;
 
 @WebServlet ("/match-score")
 public class MatchScoreServlet extends HttpServlet {
+    private static String namePlayerOne = "";
+    private static String namePlayerTwo = "";
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         UUID uuid = UUID.fromString(req.getParameter("uuid"));
             if (!OngoingMatchesService.getInstance().existsMatch(uuid)) {
-                req.getRequestDispatcher(JSPUtil.getJSPPath("matches")).forward(req, resp);
-//                return; //todo ЗАГЛУШКА
+//                req.setAttribute("result", OngoingMatchesService.getInstance().getResult());
+                //todo говно код - переделать
+                req.getSession().setAttribute("namePlayerOne", namePlayerOne);
+                req.getSession().setAttribute("namePlayerTwo", namePlayerTwo);
+                resp.sendRedirect("result-match");
+                return; //todo ЗАГЛУШКА
             }
 
         Match match = OngoingMatchesService.getInstance().getMatch(uuid);
+
+        namePlayerOne = match.getPlayer1().name();
+        namePlayerTwo = match.getPlayer2().name();
 
         Player player1 = match.getPlayer1();
         Player player2 = match.getPlayer2();

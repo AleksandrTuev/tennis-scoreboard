@@ -1,6 +1,5 @@
 package com.dev.tennisscoreboard.controller;
 
-import com.dev.tennisscoreboard.service.TestService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;

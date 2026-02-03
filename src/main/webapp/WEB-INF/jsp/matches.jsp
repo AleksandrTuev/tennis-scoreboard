@@ -1,4 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <html>
 <head>
@@ -44,43 +46,36 @@
 
     <table class="table-matches">
       <tr>
-        <th>Player One</th>
-        <th>Player Two</th>
-        <th>Winner</th>
+          <th>Player One</th>
+          <th>Player Two</th>
+          <th>Winner</th>
       </tr>
-      <tr>
-        <td>Rafael Nadal</td>
-        <td>Roger Federer</td>
-        <td><span class="winner-name-td">Rafael Nadal</span></td>
-      </tr>
-      <tr>
-        <td>Rafael Nadal</td>
-        <td>Roger Federer</td>
-        <td><span class="winner-name-td">Roger Federer</span></td>
-      </tr>
-      <tr>
-        <td>Rafael Nadal</td>
-        <td>Roger Federer</td>
-        <td><span class="winner-name-td">Rafael Nadal</span></td>
-      </tr>
-      <tr>
-        <td>Rafael Nadal</td>
-        <td>Roger Federer</td>
-        <td><span class="winner-name-td">Roger Federer</span></td>
-      </tr>
-      <tr>
-        <td>Rafael Nadal</td>
-        <td>Roger Federer</td>
-        <td><span class="winner-name-td">Rafael Nadal</span></td>
-      </tr>
+      <c:forEach var="match" items="${requestScope.matchesList}" >
+        <tr>
+          <td>${match[0]}</td>
+          <td>${match[1]}</td>
+          <td><span class="winner-name-td">${match[2]}</span></td>
+        </tr>
+      </c:forEach>
     </table>
 
     <div class="pagination">
-      <a class="prev" href="#"> < </a>
-      <a class="num-page current" href="#">1</a>
-      <a class="num-page" href="#">2</a>
-      <a class="num-page" href="#">3</a>
-      <a class="next" href="#"> > </a>
+      <fmt:parseNumber var="pageCount" value="${(requestScope.countMatches + (requestScope.limit - 1)) / requestScope.limit}" integerOnly="true"/>
+
+      <c:if test="${requestScope.page > 1}">
+        <a class="prev" href="?page=${requestScope.page - 1}"> < </a>
+      </c:if>
+
+      <c:set var="begin" value="${requestScope.page - 1 > 0 ? requestScope.page - 1 : 1}" />
+      <c:set var="end" value="${begin + 2 > pageCount ? pageCount : begin + 2}" />
+
+      <c:forEach begin="${begin}" end="${end}" var="i">
+        <a class="num-page ${requestScope.page == i ? 'current' : ''}" href="?page=${i}">${i}</a>
+      </c:forEach>
+
+      <c:if test="${requestScope.page * requestScope.limit < requestScope.countMatches}">
+        <a class="next" href="?page=${requestScope.page + 1}"> > </a>
+      </c:if>
     </div>
   </div>
 </main>

@@ -36,7 +36,10 @@
       <div class="new-match-image"></div>
       <div class="form-container center">
         <form method="post" action="new-match">
-          <p style="color: red;">Sample error message</p>
+<%--          <p style="color: red;">Sample error message</p>--%>
+          <c:if test="${not empty error}">
+            <p style="color: red;">${error}</p>
+          </c:if>
           <label class="label-player" for="playerOneId">Player one</label>
           <input class="input-player" placeholder="Name" name="playerOne" type="text" required title="Enter a name" id="playerOneId">
           <label class="label-player" for="playerTwoId">Player two</label>

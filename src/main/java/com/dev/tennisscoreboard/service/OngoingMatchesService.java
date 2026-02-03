@@ -2,18 +2,18 @@ package com.dev.tennisscoreboard.service;
 
 import com.dev.tennisscoreboard.model.Match;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class OngoingMatchesService {
     private static final OngoingMatchesService INSTANCE = new OngoingMatchesService();
     private static Map<UUID, Match> ongoingMatches;
+    private static List<String> result;
 
     private OngoingMatchesService() {}
 
     static {
         ongoingMatches = new HashMap<>();
+        result = new ArrayList<>();
     }
 
     public static OngoingMatchesService getInstance() {
@@ -34,5 +34,13 @@ public class OngoingMatchesService {
 
     public boolean existsMatch(final UUID id) {
         return ongoingMatches.containsKey(id);
+    }
+
+    public List<String> getResult() {
+        return result;
+    }
+
+    public void setScore(int playerOneScore, int playerTwoScore) {
+        result.add("%d - %d".formatted(playerOneScore, playerTwoScore));
     }
 }

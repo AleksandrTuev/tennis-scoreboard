@@ -103,20 +103,28 @@ public class MatchScoreCalculationService {
         if (match.getPlayer1().id() == playerId) {
             if ((games1 == 6) && (games2 < 5)) {
                 match.setPlayer1Sets();
+                addScore(match);
                 match.resetGames();
             } else if ((games1 == 7) && (games2 <= 6)) { //тай брейк
                 match.setPlayer1Sets();
+                addScore(match);
                 match.resetGames();
             }
         } else if (match.getPlayer2().id() == playerId) {
             if ((games2 == 6) && (games1 < 5)) {
                 match.setPlayer2Sets();
+                addScore(match);
                 match.resetGames();
             }  else if ((games2 == 7) && (games1 <= 6)) { //тай брейк
                 match.setPlayer2Sets();
+                addScore(match);
                 match.resetGames();
             }
         }
         checkSetsScore(match, playerId);
+    }
+
+    private void addScore(Match match) {
+        OngoingMatchesService.getInstance().setScore(match.getPlayer1Games(), match.getPlayer2Games());
     }
 }
