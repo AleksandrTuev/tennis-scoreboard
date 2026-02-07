@@ -1,5 +1,8 @@
 package com.dev.tennisscoreboard.controller;
 
+import com.dev.tennisscoreboard.dto.MatchDto;
+import com.dev.tennisscoreboard.exception.DaoException;
+import com.dev.tennisscoreboard.exception.MatchNotFoundException;
 import com.dev.tennisscoreboard.model.Match;
 import com.dev.tennisscoreboard.model.Player;
 import com.dev.tennisscoreboard.service.MatchScoreCalculationService;
@@ -16,46 +19,58 @@ import java.util.UUID;
 
 @WebServlet ("/match-score")
 public class MatchScoreServlet extends HttpServlet {
+    private final OngoingMatchesService ongoingMatchesService = OngoingMatchesService.getInstance();
+    private final MatchScoreCalculationService matchScoreCalculationService = MatchScoreCalculationService.getInstance();
     private static String namePlayerOne = "";
     private static String namePlayerTwo = "";
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        UUID uuid = UUID.fromString(req.getParameter("uuid"));
-            if (!OngoingMatchesService.getInstance().existsMatch(uuid)) {
-//                req.setAttribute("result", OngoingMatchesService.getInstance().getResult());
+        try {
+            UUID uuid = UUID.fromString(req.getParameter("uuid"));
+            if (!ongoingMatchesService.existsMatch(uuid)) {
                 //todo говно код - переделать
-                req.getSession().setAttribute("namePlayerOne", namePlayerOne);
-                req.getSession().setAttribute("namePlayerTwo", namePlayerTwo);
+                req.setAttribute("namePlayerOne", namePlayerOne);
+                req.setAttribute("namePlayerTwo", namePlayerTwo);
                 resp.sendRedirect("result-match");
                 return; //todo ЗАГЛУШКА
             }
 
-        Match match = OngoingMatchesService.getInstance().getMatch(uuid);
+            MatchDto matchDto = ongoingMatchesService.getMatch(uuid);
 
-        namePlayerOne = match.getPlayer1().name();
-        namePlayerTwo = match.getPlayer2().name();
+            req.setAttribute("match", matchDto);
 
-        Player player1 = match.getPlayer1();
-        Player player2 = match.getPlayer2();
+            req.getRequestDispatcher(JSPUtil.getJSPPath("match-score")).forward(req, resp);
 
-        req.setAttribute("match", match);
-        req.setAttribute("playerOne", player1);
-        req.setAttribute("playerTwo", player2);
-
-        req.getRequestDispatcher(JSPUtil.getJSPPath("match-score")).forward(req, resp);
+        } catch (MatchNotFoundException e) {
+            resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            resp.getWriter().println(e.getMessage());
+            //todo подумать что нужно вывести на экран, м.б. html страницу
+//            req.setAttribute("error", e.getMessage());
+//            req.getRequestDispatcher(JSPUtil.getJSPPath("new-match")).forward(req, resp);
+        } catch (DaoException e) {
+            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            //todo
+        }
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        UUID uuid = UUID.fromString(req.getParameter("uuid"));
-        Match match = OngoingMatchesService.getInstance().getMatch(uuid);
+        try {
+            UUID uuid = UUID.fromString(req.getParameter("uuid"));
 
-        int playerId = Integer.parseInt(req.getParameter("playerId"));
-        MatchScoreCalculationService.getInstance().calculateMatchScore(uuid, playerId);
+            int playerId = Integer.parseInt(req.getParameter("playerId"));
+            matchScoreCalculationService.calculateMatchScore(uuid, playerId);
+            MatchDto match = ongoingMatchesService.getMatch(uuid);
 
-//        req.setAttribute("match", match);
-
-        resp.sendRedirect("match-score?uuid=" + match.getId());
+            resp.sendRedirect("match-score?uuid=" + match.getUuid());
+        } catch (MatchNotFoundException e) {
+            resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            resp.getWriter().println(e.getMessage());
+            //todo подумать что нужно вывести на экран, м.б. html страницу
+        } catch (DaoException e) {
+            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            //todo
+        }
     }
 }

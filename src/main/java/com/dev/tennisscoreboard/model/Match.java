@@ -1,84 +1,54 @@
 package com.dev.tennisscoreboard.model;
 
+import lombok.*;
+
 import java.util.UUID;
 
+@Setter
+@Getter
+@ToString
+//@NoArgsConstructor(force = true) - не работало с final полями
 public class Match {
-    private final UUID id;
+    private final UUID uuid;
+    private final Player playerOne;
+    private final Player playerTwo;
 
-    private final Player player1;
     private int player1Points = 0;
     private int player1Games = 0;
     private int player1Sets = 0;
 
-    private final Player player2;
     private int player2Points = 0;
     private int player2Games = 0;
     private int player2Sets = 0;
 
-    public Match(UUID id, Player player1, Player player2) {
-        this.id = id;
-        this.player1 = player1;
-        this.player2 = player2;
+    public Match(UUID uuid, Player playerOne, Player playerTwo) {
+        this.uuid = uuid;
+        this.playerOne = playerOne;
+        this.playerTwo = playerTwo;
     }
 
-    public void setPlayer1Points() {
+    public void addPointsPlayer1() {
         player1Points++;
     }
 
-    public void setPlayer1Games() {
+    public void addGamesPlayer1() {
         player1Games++;
     }
 
-    public void setPlayer1Sets() {
+    public void addSetsPlayer1() {
         player1Sets++;
     }
 
-    public void setPlayer2Points() {
+    public void addPointsPlayer2() {
         player2Points++;
     }
 
-    public void setPlayer2Games() {
+    public void addGamesPlayer2() {
         player2Games++;
     }
 
-    public void setPlayer2Sets() {
+    public void addSetsPlayer2() {
         player2Sets++;
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public Player getPlayer1() {
-        return player1;
-    }
-
-    public int getPlayer1Points() {
-        return player1Points;
-    }
-
-    public int getPlayer1Games() {
-        return player1Games;
-    }
-
-    public int getPlayer1Sets() {
-        return player1Sets;
-    }
-
-    public Player getPlayer2() {
-        return player2;
-    }
-
-    public int getPlayer2Points() {
-        return player2Points;
-    }
-
-    public int getPlayer2Games() {
-        return player2Games;
-    }
-
-    public int getPlayer2Sets() {
-        return player2Sets;
     }
 
     public void resetPoints() {

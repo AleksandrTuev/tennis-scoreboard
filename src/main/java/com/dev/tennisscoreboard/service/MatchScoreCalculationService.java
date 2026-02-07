@@ -1,11 +1,13 @@
 package com.dev.tennisscoreboard.service;
 
+import com.dev.tennisscoreboard.mapper.MatchMapper;
 import com.dev.tennisscoreboard.model.Match;
 
 import java.util.UUID;
 
 public class MatchScoreCalculationService {
     private static final MatchScoreCalculationService INSTANCE = new MatchScoreCalculationService();
+    private static final OngoingMatchesService ongoingMatchesService = OngoingMatchesService.getInstance();
 
     private MatchScoreCalculationService() {}
 
@@ -14,17 +16,17 @@ public class MatchScoreCalculationService {
     }
 
     public void calculateMatchScore(UUID uuid, int playerId) {
-        Match match = OngoingMatchesService.getInstance().getMatch(uuid);
+        Match match = MatchMapper.INSTANCE.toEntity(ongoingMatchesService.getMatch(uuid));
         if (match != null) {
             addPoint(match, playerId);
         }
     }
 
     private void addPoint(Match match, int playerId) {
-        if (match.getPlayer1().id() == playerId) {
-            match.setPlayer1Points();
-        } else if (match.getPlayer2().id() == playerId) {
-            match.setPlayer2Points();
+        if (match.getPlayerOne().id() == playerId) {
+            match.addPointsPlayer1();
+        } else if (match.getPlayerTwo().id() == playerId) {
+            match.addPointsPlayer2();
         }
 
         checkPointsScore(match, playerId);
@@ -53,14 +55,14 @@ public class MatchScoreCalculationService {
         int playerOnePoints = match.getPlayer1Points();
         int playerTwoPoints = match.getPlayer2Points();
 
-        if (match.getPlayer1().id() == playerId) {
+        if (match.getPlayerOne().id() == playerId) {
             if ((playerOnePoints >= 3) && (playerOnePoints - playerTwoPoints >= 2)) {
-                match.setPlayer1Games();
+                match.addGamesPlayer1();
                 match.resetPoints();
             }
-        } else if (match.getPlayer2().id() == playerId) {
+        } else if (match.getPlayerTwo().id() == playerId) {
             if ((playerTwoPoints >= 3) && (playerTwoPoints - playerOnePoints >= 2)) {
-                match.setPlayer2Games();
+                match.addGamesPlayer2();
                 match.resetPoints();
             }
         }
@@ -71,12 +73,12 @@ public class MatchScoreCalculationService {
         int sets1 = match.getPlayer1Sets();
         int sets2 = match.getPlayer2Sets();
 
-        if (match.getPlayer1().id() == playerId) {
+        if (match.getPlayerOne().id() == playerId) {
             if (sets1 == 2) {
                 saveFinishedMatch(match, playerId);
                 deleteMatch(match);
             }
-        } else if (match.getPlayer2().id() == playerId) {
+        } else if (match.getPlayerTwo().id() == playerId) {
             if (sets2 == 2) {
                 saveFinishedMatch(match, playerId);
                 deleteMatch(match);
@@ -89,7 +91,7 @@ public class MatchScoreCalculationService {
     }
 
     private void deleteMatch(Match match) {
-        OngoingMatchesService.getInstance().deleteMatch(match.getId());
+        OngoingMatchesService.getInstance().deleteMatch(match.getUuid());
     }
 
     private void saveFinishedMatch(Match match, int playerId) {
@@ -100,23 +102,23 @@ public class MatchScoreCalculationService {
         int games1 = match.getPlayer1Games();
         int games2 = match.getPlayer2Games();
 
-        if (match.getPlayer1().id() == playerId) {
+        if (match.getPlayerOne().id() == playerId) {
             if ((games1 == 6) && (games2 < 5)) {
-                match.setPlayer1Sets();
+                match.addSetsPlayer1();
                 addScore(match);
                 match.resetGames();
             } else if ((games1 == 7) && (games2 <= 6)) { //тай брейк
-                match.setPlayer1Sets();
+                match.addSetsPlayer1();
                 addScore(match);
                 match.resetGames();
             }
-        } else if (match.getPlayer2().id() == playerId) {
+        } else if (match.getPlayerTwo().id() == playerId) {
             if ((games2 == 6) && (games1 < 5)) {
-                match.setPlayer2Sets();
+                match.addSetsPlayer2();
                 addScore(match);
                 match.resetGames();
             }  else if ((games2 == 7) && (games1 <= 6)) { //тай брейк
-                match.setPlayer2Sets();
+                match.addSetsPlayer2();
                 addScore(match);
                 match.resetGames();
             }

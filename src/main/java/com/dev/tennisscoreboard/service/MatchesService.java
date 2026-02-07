@@ -1,12 +1,16 @@
 package com.dev.tennisscoreboard.service;
 
 import com.dev.tennisscoreboard.dao.MatchesDao;
+import com.dev.tennisscoreboard.dto.FinishedMatchDto;
+import com.dev.tennisscoreboard.dto.PageResponseDto;
+import com.dev.tennisscoreboard.mapper.FinishedMatchMapper;
+import com.dev.tennisscoreboard.util.ProjectConstants;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class MatchesService {
     private static final MatchesService INSTANCE = new MatchesService();
+    private static final MatchesDao dao = MatchesDao.getInstance();
 
     private MatchesService() {}
 
@@ -14,20 +18,25 @@ public class MatchesService {
         return INSTANCE;
     }
 
-    public List<String[]> getMatches(int page) {
-        List<int[]> matches = MatchesDao.getInstance().getMatches(page);
-        List<String[]> matchesList = new ArrayList<>();
-        for (int[] match : matches) {
-            matchesList.add(new String[] {getPlayerName(match[0]), getPlayerName(match[1]), getPlayerName(match[2])});
-        }
-        return matchesList;
+    public PageResponseDto<FinishedMatchDto> getMatchesPage(int page) {
+        List<FinishedMatchDto> matches = FinishedMatchMapper.INSTANCE.toDtoList(dao.findAll(page, ProjectConstants.LIMIT));
+        long totalCount = getCountMatches();
+        int totalPages = (int) Math.ceil((double) totalCount / (double) ProjectConstants.LIMIT);
+
+        return PageResponseDto.<FinishedMatchDto>builder()
+                .data(matches)
+                .currentPage(page)
+                .pageSize(ProjectConstants.LIMIT)
+                .totalElements(totalCount)
+                .totalPages(totalPages)
+                .build();
     }
 
-    private String getPlayerName (int playerId) {
-        return MatchesDao.getInstance().getName(playerId);
-    }
-
-    public int getCountMatches () {
-        return MatchesDao.getInstance().getCount();
+//    private String getPlayerName (int playerId) {
+//        return MatchesDao.getInstance().getName(playerId);
+//    }
+//
+    public long getCountMatches () {
+        return dao.getCount();
     }
 }

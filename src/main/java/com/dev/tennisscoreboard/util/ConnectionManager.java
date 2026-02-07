@@ -1,5 +1,7 @@
 package com.dev.tennisscoreboard.util;
 
+import com.dev.tennisscoreboard.exception.DataBaseConnectionException;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -24,7 +26,7 @@ public final class ConnectionManager {
                     PropertiesUtil.get(USER_KEY),
                     PropertiesUtil.get(PASSWORD_KEY));
         } catch (SQLException | ClassNotFoundException e) {
-            throw new RuntimeException(e);
+            throw new DataBaseConnectionException("Database driver not found");
         }
     }
 }

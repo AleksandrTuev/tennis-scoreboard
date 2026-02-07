@@ -50,31 +50,31 @@
           <th>Player Two</th>
           <th>Winner</th>
       </tr>
-      <c:forEach var="match" items="${requestScope.matchesList}" >
+      <c:forEach var="match" items="${requestScope.matches.data}" >
         <tr>
-          <td>${match[0]}</td>
-          <td>${match[1]}</td>
-          <td><span class="winner-name-td">${match[2]}</span></td>
+          <td>${match.playerOne.name}</td>
+          <td>${match.playerTwo.name}</td>
+          <td><span class="winner-name-td">${match.winner.name}</span></td>
         </tr>
       </c:forEach>
     </table>
 
     <div class="pagination">
-      <fmt:parseNumber var="pageCount" value="${(requestScope.countMatches + (requestScope.limit - 1)) / requestScope.limit}" integerOnly="true"/>
+<%--      <fmt:parseNumber var="pageCount" value="${(requestScope.countMatches + (requestScope.matches.pageSize - 1)) / requestScope.matches.pageSize}" integerOnly="true"/>--%>
 
-      <c:if test="${requestScope.page > 1}">
-        <a class="prev" href="?page=${requestScope.page - 1}"> < </a>
+      <c:if test="${requestScope.matches.currentPage > 1}">
+        <a class="prev" href="?page=${requestScope.matches.currentPage - 1}"> < </a>
       </c:if>
 
-      <c:set var="begin" value="${requestScope.page - 1 > 0 ? requestScope.page - 1 : 1}" />
-      <c:set var="end" value="${begin + 2 > pageCount ? pageCount : begin + 2}" />
+      <c:set var="begin" value="${requestScope.matches.currentPage - 1 > 0 ? requestScope.matches.currentPage - 1 : 1}" />
+      <c:set var="end" value="${begin + 2 > requestScope.matches.totalPages ? requestScope.matches.totalPages : begin + 2}" />
 
       <c:forEach begin="${begin}" end="${end}" var="i">
-        <a class="num-page ${requestScope.page == i ? 'current' : ''}" href="?page=${i}">${i}</a>
+        <a class="num-page ${requestScope.matches.currentPage == i ? 'current' : ''}" href="?page=${i}">${i}</a>
       </c:forEach>
 
-      <c:if test="${requestScope.page * requestScope.limit < requestScope.countMatches}">
-        <a class="next" href="?page=${requestScope.page + 1}"> > </a>
+      <c:if test="${requestScope.matches.currentPage * requestScope.matches.pageSize < requestScope.matches.totalElements}">
+        <a class="next" href="?page=${requestScope.matches.currentPage + 1}"> > </a>
       </c:if>
     </div>
   </div>

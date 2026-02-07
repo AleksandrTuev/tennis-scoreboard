@@ -1,13 +1,16 @@
 package com.dev.tennisscoreboard.service;
 
+import com.dev.tennisscoreboard.dto.MatchDto;
+import com.dev.tennisscoreboard.exception.MatchNotFoundException;
+import com.dev.tennisscoreboard.mapper.MatchMapper;
 import com.dev.tennisscoreboard.model.Match;
 
 import java.util.*;
 
 public class OngoingMatchesService {
     private static final OngoingMatchesService INSTANCE = new OngoingMatchesService();
-    private static Map<UUID, Match> ongoingMatches;
-    private static List<String> result;
+    private static final Map<UUID, Match> ongoingMatches;
+    private static final List<String> result;
 
     private OngoingMatchesService() {}
 
@@ -21,15 +24,22 @@ public class OngoingMatchesService {
     }
 
     public void saveMatch(final Match match) {
-        ongoingMatches.put(match.getId(), match);
+        ongoingMatches.put(match.getUuid(), match);
     }
 
-    public Match getMatch(final UUID id) {
-        return ongoingMatches.get(id);
+    public MatchDto getMatch(final UUID id) {
+        //TODO в контроллере обработать исключение - возможно обернуть в своё исключение
+        try {
+            return MatchMapper.INSTANCE.toDto(ongoingMatches.get(id));
+        } catch (NullPointerException e) {
+            throw new MatchNotFoundException("No ongoing match found with id " + id);
+        }
     }
 
     public void deleteMatch(final UUID id) {
-        ongoingMatches.remove(id);
+        if (existsMatch(id)) {
+            ongoingMatches.remove(id);
+        }
     }
 
     public boolean existsMatch(final UUID id) {

@@ -24,13 +24,13 @@ public class NewMatchServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
         try {
-            String playerOne = req.getParameter("playerOne").toLowerCase();
-            String playerTwo = req.getParameter("playerTwo").toLowerCase();
+            String namePlayerOne = req.getParameter("playerOne").toLowerCase();
+            String namePlayerTwo = req.getParameter("playerTwo").toLowerCase();
 
-            ValidateUtil.validateNames(playerOne, playerTwo);
+            ValidateUtil.validateNames(namePlayerOne, namePlayerTwo);
 
             String matchId = NewMatchService.getInstance()
-                    .createNewMatch(Converter.convertNameForSql(playerOne), Converter.convertNameForSql(playerTwo));
+                    .createNewMatch(Converter.convertNameForSql(namePlayerOne), Converter.convertNameForSql(namePlayerTwo));
 
             req.setAttribute("matchId", matchId);
             resp.sendRedirect("match-score?uuid=" + matchId);

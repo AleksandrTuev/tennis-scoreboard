@@ -5,10 +5,8 @@ import com.dev.tennisscoreboard.model.Match;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
-@Mapper
+// Указываем, что MatchMapper использует PlayerMapper для маппинга вложенных игроков
+@Mapper (uses = PlayerMapper.class)
 public interface MatchMapper extends Mappable<Match, MatchDto> {
     MatchMapper INSTANCE = Mappers.getMapper(MatchMapper.class);
-
-    @Override
-    MatchDto toDto(Match match);
 }
