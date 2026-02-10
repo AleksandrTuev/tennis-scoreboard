@@ -2,12 +2,20 @@ package com.dev.tennisscoreboard.service;
 
 import com.dev.tennisscoreboard.mapper.MatchMapper;
 import com.dev.tennisscoreboard.model.Match;
+import com.dev.tennisscoreboard.score.Point;
+import com.dev.tennisscoreboard.score.Score;
 
 import java.util.UUID;
 
 public class MatchScoreCalculationService {
     private static final MatchScoreCalculationService INSTANCE = new MatchScoreCalculationService();
     private static final OngoingMatchesService ongoingMatchesService = OngoingMatchesService.getInstance();
+    private static final FinishedMatchesPersistenceService finishedMatchesPersistenceService = FinishedMatchesPersistenceService.getInstance();
+    private Match match;
+    private int playerOneId;
+    private int playerTwoId;
+    private boolean playerOneServer;
+    private Score score;
 
     private MatchScoreCalculationService() {}
 
@@ -16,117 +24,168 @@ public class MatchScoreCalculationService {
     }
 
     public void calculateMatchScore(UUID uuid, int playerId) {
-        Match match = MatchMapper.INSTANCE.toEntity(ongoingMatchesService.getMatch(uuid));
-        if (match != null) {
-            addPoint(match, playerId);
+        match = MatchMapper.INSTANCE.toEntity(ongoingMatchesService.getMatch(uuid));
+        if (match == null) {
+            return;
+        }
+
+        isPlayerOneServes(match, playerId);
+        this.playerOneId = match.getPlayerOne().id();
+        this.playerTwoId = match.getPlayerTwo().id();
+        this.score = match.getScore();
+
+        if (score.isTieBreak()) {
+            addTieBreakPoints();
+        } else {
+            addPoint();
         }
     }
 
-    private void addPoint(Match match, int playerId) {
-        if (match.getPlayerOne().id() == playerId) {
-            match.addPointsPlayer1();
-        } else if (match.getPlayerTwo().id() == playerId) {
-            match.addPointsPlayer2();
-        }
-
-        checkPointsScore(match, playerId);
-        ///
-        //проверка поинтов
-        // a>=3 and a - b >= 2 then WIN a -> обнуление поинтов a and b
-        // b>=3 and b - a >= 2 then WIN b -> обнуление поинтов a and b
-        //
-        // if WIN then play addGamePlayer()
-        //
-        //проверка геймов
-        // a=6 and b<5 then WIN a
-        // b=6 and a<5 then WIN b
-        // a=7 and b=6 then WIN a (тайм брейк)
-        // b=7 and a=6 then WIN b (тайм брейк)
-        //
-        //if WIN then play addSetPlayer()
-        //
-        //проверка сетов (игра до 3х сетов)
-        // a = 2 then WIN a
-        // b = 2 then WIN b
-        //записывается победа игроку
+    private void isPlayerOneServes(Match match, int playerId) {
+        this.playerOneServer = match.getPlayerOne().id() == playerId;
     }
 
-    private void checkPointsScore(Match match, int playerId) {
-        int playerOnePoints = match.getPlayer1Points();
-        int playerTwoPoints = match.getPlayer2Points();
-
-        if (match.getPlayerOne().id() == playerId) {
-            if ((playerOnePoints >= 3) && (playerOnePoints - playerTwoPoints >= 2)) {
-                match.addGamesPlayer1();
-                match.resetPoints();
-            }
-        } else if (match.getPlayerTwo().id() == playerId) {
-            if ((playerTwoPoints >= 3) && (playerTwoPoints - playerOnePoints >= 2)) {
-                match.addGamesPlayer2();
-                match.resetPoints();
-            }
+    private void addPoint() {
+        if (playerOneServer) {
+            score.addPlayerOnePoint();
+        } else {
+            score.addPlayerTwoPoint();
         }
-        checkGamesScore(match, playerId);
+
+        checkPoints();
     }
 
-    private void checkSetsScore(Match match, int playerId) {
-        int sets1 = match.getPlayer1Sets();
-        int sets2 = match.getPlayer2Sets();
-
-        if (match.getPlayerOne().id() == playerId) {
-            if (sets1 == 2) {
-                saveFinishedMatch(match, playerId);
-                deleteMatch(match);
-            }
-        } else if (match.getPlayerTwo().id() == playerId) {
-            if (sets2 == 2) {
-                saveFinishedMatch(match, playerId);
-                deleteMatch(match);
-            }
+    private void addTieBreakPoints() {
+        if (playerOneServer) {
+            score.addPlayerOneTieBreakPoints();
+        } else {
+            score.addPlayerTwoTieBreakPoints();
         }
-        /*
-        * -передаётся матч в БД
-        * -удаляется из MAP
-        * */
+
+        checkGames();
     }
 
-    private void deleteMatch(Match match) {
+    private void checkPoints() {
+        /// If player1 -> ADVANTAGE and player2 -> points < 40 => player1 -> Game++
+        /// If player2 -> ADVANTAGE and player1 -> points < 40 => player2 -> Game++
+        if ((score.getPlayerOnePoints().equals(Point.ADVANTAGE)) && (Integer.parseInt(score.getPlayerTwoPoints().getValue()) < 40)) {
+            addGame();
+        } else if ((score.getPlayerTwoPoints().equals(Point.ADVANTAGE)) && (Integer.parseInt(score.getPlayerOnePoints().getValue()) < 40)) {
+            addGame();
+        }
+
+        /// DEUCE
+        if ((score.getPlayerOnePoints().equals(Point.FORTY)) && (score.getPlayerTwoPoints().equals(Point.FORTY))) {
+            /// player1 - player2 (40 - 40) (DEUCE)
+            if (playerOneServer) {
+                /// player1 point++
+                addPoint();
+            } else {
+                /// player2 point++
+                addPoint();
+            }
+        } else if ((score.getPlayerOnePoints().equals(Point.ADVANTAGE)) && (score.getPlayerTwoPoints().equals(Point.FORTY))) {
+            /// player1 - player2 (AD - 40)
+            if (playerOneServer) {
+                /// player1 point++
+                /// win player1 -> Game++
+                addGame();
+            } else {
+                /// player2 serves
+                /// player1 point--
+                /// player1 - player2 (40 - 40)
+                score.removePlayerOnePoint();
+            }
+        } else if ((score.getPlayerOnePoints().equals(Point.FORTY)) && (score.getPlayerTwoPoints().equals(Point.ADVANTAGE))) {
+            /// player1 - player2 (40 - AD)
+            if (!playerOneServer) {
+                /// player2 point++
+                /// win player2 -> Game++
+                addGame();
+            } else {
+                /// player1 serves
+                /// player2 point--
+                /// player1 - player2 (40 - 40)
+                score.removePlayerTwoPoint();
+            }
+        }
+    }
+
+    private void addGame() {
+        score.resetPoints();
+
+        if (playerOneServer) {
+            score.addPlayerOneGames();
+        } else {
+            score.addPlayerTwoGames();
+        }
+
+        checkGames();
+    }
+
+    private void checkGames() {
+        if (score.isTieBreak()) {
+            /// Tie-break
+            /// played to 7 points (mandatory 2-point advantage) else game played
+            if (playerOneServer) {
+                if ((score.getPlayerOneTieBreakPoints() >= 7)
+                    && (score.getPlayerOneTieBreakPoints() - score.getPlayerTwoTieBreakPoints() > 2)) {
+                    addSet();
+                }
+            } else {
+                if ((score.getPlayerTwoTieBreakPoints() >= 7)
+                    && (score.getPlayerTwoTieBreakPoints() - score.getPlayerOneTieBreakPoints() > 2)) {
+                    addSet();
+                }
+            }
+        } else {
+            /// To win a set, you need to win at least 6 games and have a 2-game advantage
+            /// Exception:
+            /// - If the score becomes 5-5, the set continues until 7 games are won (for example, 7-5)
+            /// - If the score reaches 6-6, a special game is called - a tie-break, and the set ends with a score of 7-6.
+            if (playerOneServer) {
+                if (((score.getPlayerOneGames() == 6) && (score.getPlayerTwoGames() <= 4))
+                    || ((score.getPlayerOneGames() == 7) && (score.getPlayerTwoGames() == 5))) {
+                    addSet();
+                }
+            } else {
+                if (((score.getPlayerTwoGames() == 6) && (score.getPlayerOneGames() <= 4))
+                    || ((score.getPlayerTwoGames() == 7) && (score.getPlayerOneGames() == 5))) {
+                    addSet();
+                }
+            }
+        }
+    }
+
+    private void addSet() {
+        score.resetPoints();
+        score.resetGames();
+
+        if (playerOneServer) {
+            score.addPlayerOneSets();
+        } else {
+            score.addPlayerTwoSets();
+        }
+
+        checkSets();
+    }
+
+    private void checkSets() {
+        if (score.isFinished()) {
+            if (score.isWinnerPlayerOne()) {
+                saveFinishedMatch(playerOneId);
+            } else {
+                saveFinishedMatch(playerTwoId);
+            }
+        }
+    }
+
+    private void deleteMatchFromOngoingMatches() {
         OngoingMatchesService.getInstance().deleteMatch(match.getUuid());
     }
 
-    private void saveFinishedMatch(Match match, int playerId) {
-        FinishedMatchesPersistenceService.getInstance().saveMatch(match, playerId);
-    }
-
-    private void checkGamesScore(Match match, int playerId) {
-        int games1 = match.getPlayer1Games();
-        int games2 = match.getPlayer2Games();
-
-        if (match.getPlayerOne().id() == playerId) {
-            if ((games1 == 6) && (games2 < 5)) {
-                match.addSetsPlayer1();
-                addScore(match);
-                match.resetGames();
-            } else if ((games1 == 7) && (games2 <= 6)) { //тай брейк
-                match.addSetsPlayer1();
-                addScore(match);
-                match.resetGames();
-            }
-        } else if (match.getPlayerTwo().id() == playerId) {
-            if ((games2 == 6) && (games1 < 5)) {
-                match.addSetsPlayer2();
-                addScore(match);
-                match.resetGames();
-            }  else if ((games2 == 7) && (games1 <= 6)) { //тай брейк
-                match.addSetsPlayer2();
-                addScore(match);
-                match.resetGames();
-            }
-        }
-        checkSetsScore(match, playerId);
-    }
-
-    private void addScore(Match match) {
-        OngoingMatchesService.getInstance().setScore(match.getPlayer1Games(), match.getPlayer2Games());
+    private void saveFinishedMatch(int winnerPlayerId) {
+        finishedMatchesPersistenceService.saveMatch(match, winnerPlayerId);
+        deleteMatchFromOngoingMatches();
     }
 }
