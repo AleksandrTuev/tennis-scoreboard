@@ -9,6 +9,8 @@ import java.util.*;
 
 public class OngoingMatchesService {
     private static final OngoingMatchesService INSTANCE = new OngoingMatchesService();
+    private static final MatchScoreCalculationService matchScoreCalculationService
+            = MatchScoreCalculationService.getInstance();
     private static final Map<UUID, Match> ongoingMatches;
 
     private OngoingMatchesService() {}
@@ -43,10 +45,20 @@ public class OngoingMatchesService {
         }
     }
 
-    public void deleteMatch(final UUID id) {
-        if (existsMatch(id)) {
-            ongoingMatches.remove(id);
+    public MatchDto deleteMatch(final UUID uuid) {
+        if (existsMatch(uuid)) {
+            return MatchMapper.INSTANCE.toDto(ongoingMatches.remove(uuid));
+        } else {
+            throw new MatchNotFoundException("No ongoing match found with id " + uuid);
         }
+    }
+
+    public boolean isMatchOver() {
+        return matchScoreCalculationService.isMatchOver();
+    }
+
+    public void updateMatch(final UUID uuid, int playerId) {
+        matchScoreCalculationService.calculateMatchScore(uuid, playerId);
     }
 
     public boolean existsMatch(final UUID id) {

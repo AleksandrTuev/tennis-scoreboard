@@ -16,7 +16,7 @@ import java.util.UUID;
 public class FinishedMatchesPersistenceDao {
     private static final FinishedMatchesPersistenceDao INSTANCE = new FinishedMatchesPersistenceDao();
     private static final String SAVE_FINISHED_MATCH = """
-            INSERT INTO matches (player1, player2, winner) VALUES (?, ?, ?)""";
+            INSERT INTO matches (id, player1, player2, winner) VALUES (?, ?, ?, ?)""";
     private static final String FIND_FINISHED_MATCH_BY_UUID = """
             SELECT m.id,
                    p1.id as p1_id, p1.name as p1_name,
@@ -34,12 +34,13 @@ public class FinishedMatchesPersistenceDao {
         return INSTANCE;
     }
 
-    public void saveFinishedMatch(int player1Id, int player2id, int winnerId) {
+    public void saveFinishedMatch(UUID uuid, int player1Id, int player2id, int winnerId) {
         try (Connection connection = ConnectionManager.get();
         PreparedStatement statement = connection.prepareStatement(SAVE_FINISHED_MATCH)) {
-            statement.setInt(1, player1Id);
-            statement.setInt(2, player2id);
-            statement.setInt(3, winnerId);
+            statement.setObject(1, uuid);
+            statement.setInt(2, player1Id);
+            statement.setInt(3, player2id);
+            statement.setInt(4, winnerId);
             statement.executeUpdate();
         }catch (RuntimeException e) {
             throw new RuntimeException(e);

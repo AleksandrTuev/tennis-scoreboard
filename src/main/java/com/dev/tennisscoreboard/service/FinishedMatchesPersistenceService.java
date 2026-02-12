@@ -10,7 +10,8 @@ import java.util.UUID;
 
 public class FinishedMatchesPersistenceService {
     private static final FinishedMatchesPersistenceService INSTANCE = new FinishedMatchesPersistenceService();
-    private final FinishedMatchesPersistenceDao dao = FinishedMatchesPersistenceDao.getInstance();
+    private final FinishedMatchesPersistenceDao finishedMatchesPersistenceDao
+            = FinishedMatchesPersistenceDao.getInstance();
 
     private FinishedMatchesPersistenceService() {}
 
@@ -22,13 +23,14 @@ public class FinishedMatchesPersistenceService {
         int playerOneId = match.getPlayerOne().id();
         int playerTwoId = match.getPlayerTwo().id();
 
-        FinishedMatchesPersistenceDao.getInstance().saveFinishedMatch(playerOneId, playerTwoId, winnerPlayerId);
+        FinishedMatchesPersistenceDao.getInstance().saveFinishedMatch(
+                match.getUuid(), playerOneId, playerTwoId, winnerPlayerId);
     }
 
     public FinishedMatchDto getMatch(UUID matchId) {
-        if (dao.findFinishedMatchByUuid(matchId).isEmpty()) {
+        if (finishedMatchesPersistenceDao.findFinishedMatchByUuid(matchId).isEmpty()) {
             throw new MatchNotFoundException("Match not found in database");
         }
-        return FinishedMatchMapper.INSTANCE.toDto(dao.findFinishedMatchByUuid(matchId).get());
+        return FinishedMatchMapper.INSTANCE.toDto(finishedMatchesPersistenceDao.findFinishedMatchByUuid(matchId).get());
     }
 }

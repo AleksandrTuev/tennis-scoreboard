@@ -141,7 +141,15 @@ public class MatchScoreCalculationService {
                     score.removePlayerTwoPoint();
                 }
             } else {
-                addPoint();
+                if (score.isFinished()) {
+                    if (score.isWinnerPlayerOne()) {
+                        saveFinishedMatch(playerOneId);
+                    } else {
+                        saveFinishedMatch(playerTwoId);
+                    }
+                } else {
+                    addPoint();
+                }
             }
         }
     }
@@ -157,34 +165,30 @@ public class MatchScoreCalculationService {
         }
     }
 
+    public boolean isMatchOver() {
+        return score.isFinished();
+    }
+
     private void checkSets() {
-        if (score.isFinished()) {
-            if (score.isWinnerPlayerOne()) {
-                saveFinishedMatch(playerOneId);
-            } else {
-                saveFinishedMatch(playerTwoId);
+        if (playerOneServer) {
+            if (((score.getPlayerOneGames() == 6) && (score.getPlayerTwoGames() <= 4))
+                || ((score.getPlayerOneGames() == 7) && (score.getPlayerTwoGames() == 5))) {
+                addSet();
             }
         } else {
-            if (playerOneServer) {
-                if (((score.getPlayerOneGames() == 6) && (score.getPlayerTwoGames() <= 4))
-                    || ((score.getPlayerOneGames() == 7) && (score.getPlayerTwoGames() == 5))) {
-                    addSet();
-                }
-            } else {
-                if (((score.getPlayerTwoGames() == 6) && (score.getPlayerOneGames() <= 4))
-                    || ((score.getPlayerTwoGames() == 7) && (score.getPlayerOneGames() == 5))) {
-                    addSet();
-                }
+            if (((score.getPlayerTwoGames() == 6) && (score.getPlayerOneGames() <= 4))
+                || ((score.getPlayerTwoGames() == 7) && (score.getPlayerOneGames() == 5))) {
+                addSet();
             }
         }
     }
 
-    private void deleteMatchFromOngoingMatches() {
-        OngoingMatchesService.getInstance().deleteMatch(match.getUuid());
-    }
+//    private void deleteMatchFromOngoingMatches() {
+//        OngoingMatchesService.getInstance().deleteMatch(match.getUuid());
+//    }
 
     private void saveFinishedMatch(int winnerPlayerId) {
         finishedMatchesPersistenceService.saveMatch(match, winnerPlayerId);
-        deleteMatchFromOngoingMatches();
+//        deleteMatchFromOngoingMatches();
     }
 }

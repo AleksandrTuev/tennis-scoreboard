@@ -1,11 +1,10 @@
 package com.dev.tennisscoreboard.controller;
 
+import com.dev.tennisscoreboard.dto.FinishedMatchDto;
 import com.dev.tennisscoreboard.dto.MatchDto;
 import com.dev.tennisscoreboard.exception.DaoException;
 import com.dev.tennisscoreboard.exception.MatchNotFoundException;
-import com.dev.tennisscoreboard.mapper.MatchMapper;
-import com.dev.tennisscoreboard.model.Match;
-import com.dev.tennisscoreboard.model.Player;
+import com.dev.tennisscoreboard.service.FinishedMatchesPersistenceService;
 import com.dev.tennisscoreboard.service.MatchScoreCalculationService;
 import com.dev.tennisscoreboard.service.OngoingMatchesService;
 import com.dev.tennisscoreboard.util.JSPUtil;
@@ -21,27 +20,20 @@ import java.util.UUID;
 @WebServlet ("/match-score")
 public class MatchScoreServlet extends HttpServlet {
     private final OngoingMatchesService ongoingMatchesService = OngoingMatchesService.getInstance();
-    private final MatchScoreCalculationService matchScoreCalculationService = MatchScoreCalculationService.getInstance();
-    private static String namePlayerOne = "";
-    private static String namePlayerTwo = "";
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         try {
             UUID uuid = UUID.fromString(req.getParameter("uuid"));
-            if (!ongoingMatchesService.existsMatch(uuid)) {
-                //todo говно код - переделать
-                req.setAttribute("namePlayerOne", namePlayerOne);
-                req.setAttribute("namePlayerTwo", namePlayerTwo);
+            if (ongoingMatchesService.existsMatch(uuid)) {
+                MatchDto matchDto = ongoingMatchesService.getMatchDto(uuid);
+                req.setAttribute("match", matchDto);
+                req.getRequestDispatcher(JSPUtil.getJSPPath("match-score")).forward(req, resp);
+            } else {
+//                FinishedMatchDto finishedMatchDto = finishedMatchesPersistenceService.getMatch(uuid);
                 resp.sendRedirect("result-match");
-                return; //todo ЗАГЛУШКА
             }
 
-            MatchDto matchDto = ongoingMatchesService.getMatchDto(uuid);
-
-            req.setAttribute("match", matchDto);
-
-            req.getRequestDispatcher(JSPUtil.getJSPPath("match-score")).forward(req, resp);
 
         } catch (MatchNotFoundException e) {
             resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
@@ -61,9 +53,16 @@ public class MatchScoreServlet extends HttpServlet {
             UUID uuid = UUID.fromString(req.getParameter("uuid"));
             int playerId = Integer.parseInt(req.getParameter("playerId"));
 
-            matchScoreCalculationService.calculateMatchScore(uuid, playerId);
+//            matchScoreCalculationService.calculateMatchScore(uuid, playerId);
+            ongoingMatchesService.updateMatch(uuid, playerId);
 
+            if (ongoingMatchesService.isMatchOver()) {
+                MatchDto match = ongoingMatchesService.deleteMatch(uuid);
+                req.setAttribute("match", match);
+                req.getRequestDispatcher(JSPUtil.getJSPPath("result-match")).forward(req, resp);
+            }
             resp.sendRedirect("match-score?uuid=" + uuid);
+
         } catch (MatchNotFoundException e) {
             resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
             resp.getWriter().println(e.getMessage());

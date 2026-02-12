@@ -6,7 +6,8 @@ CREATE TABLE IF NOT EXISTS players
 
 CREATE TABLE IF NOT EXISTS matches
 (
-    id UUID PRIMARY KEY,
+--     id UUID PRIMARY KEY,
+    id UUID NOT NULL UNIQUE,
     player1 INTEGER REFERENCES players(id),
     player2 INTEGER REFERENCES players(id),
     winner INTEGER REFERENCES players(id)

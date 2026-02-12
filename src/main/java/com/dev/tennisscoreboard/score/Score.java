@@ -84,7 +84,7 @@ public class Score {
     }
 
     public boolean isFinished() {
-        return playerOneSets == 2 && playerTwoSets == 2;
+        return playerOneSets == 2 || playerTwoSets == 2;
     }
 
     public boolean isTieBreak() {

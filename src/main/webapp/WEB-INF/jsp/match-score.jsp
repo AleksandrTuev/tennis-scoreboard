@@ -37,7 +37,7 @@
   <div class="container">
     <h1>Current match</h1>
     <div class="current-match-image"></div>
-    <section class="match-result">
+    <section class="result">
       <table class="table">
         <thead class="result">
         <tr>
