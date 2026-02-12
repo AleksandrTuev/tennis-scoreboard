@@ -26,12 +26,11 @@ public class MatchScoreCalculationService {
     }
 
     public void calculateMatchScore(UUID uuid, int playerId) {
-        match = ongoingMatchesService.getMatch(uuid);
+        initializeVariables(uuid, playerId);
+
         if (match == null) {
             return;
         }
-
-        initializeVariables(match, playerId);
 
         if (score.isTieBreak()) {
             addTieBreakPoints();
@@ -40,7 +39,8 @@ public class MatchScoreCalculationService {
         }
     }
 
-    private void initializeVariables(Match match, int playerId) {
+    private void initializeVariables(UUID uuid, int playerId) {
+        this.match = ongoingMatchesService.getMatch(uuid);
         isPlayerOneServes(match, playerId);
         this.playerOneId = match.getPlayerOne().id();
         this.playerTwoId = match.getPlayerTwo().id();
