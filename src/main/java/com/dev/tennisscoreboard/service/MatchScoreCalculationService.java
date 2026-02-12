@@ -8,8 +8,11 @@ import java.util.UUID;
 
 public class MatchScoreCalculationService {
     private static final MatchScoreCalculationService INSTANCE = new MatchScoreCalculationService();
+
     private static final OngoingMatchesService ongoingMatchesService = OngoingMatchesService.getInstance();
-    private static final FinishedMatchesPersistenceService finishedMatchesPersistenceService = FinishedMatchesPersistenceService.getInstance();
+    private static final FinishedMatchesPersistenceService finishedMatchesPersistenceService
+            = FinishedMatchesPersistenceService.getInstance();
+
     private Match match;
     private int playerOneId;
     private int playerTwoId;
@@ -28,16 +31,20 @@ public class MatchScoreCalculationService {
             return;
         }
 
-        isPlayerOneServes(match, playerId);
-        this.playerOneId = match.getPlayerOne().id();
-        this.playerTwoId = match.getPlayerTwo().id();
-        this.score = match.getScore();
+        initializeVariables(match, playerId);
 
         if (score.isTieBreak()) {
             addTieBreakPoints();
         } else {
             addPoint();
         }
+    }
+
+    private void initializeVariables(Match match, int playerId) {
+        isPlayerOneServes(match, playerId);
+        this.playerOneId = match.getPlayerOne().id();
+        this.playerTwoId = match.getPlayerTwo().id();
+        this.score = match.getScore();
     }
 
     private void isPlayerOneServes(Match match, int playerId) {
