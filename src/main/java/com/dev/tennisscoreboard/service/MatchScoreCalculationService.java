@@ -1,5 +1,6 @@
 package com.dev.tennisscoreboard.service;
 
+import com.dev.tennisscoreboard.exception.MatchNotFoundException;
 import com.dev.tennisscoreboard.model.Match;
 import com.dev.tennisscoreboard.score.Point;
 import com.dev.tennisscoreboard.score.Score;
@@ -28,10 +29,6 @@ public class MatchScoreCalculationService {
     public void calculateMatchScore(UUID uuid, int playerId) {
         initializeVariables(uuid, playerId);
 
-        if (match == null) {
-            return;
-        }
-
         if (score.isTieBreak()) {
             addTieBreakPoints();
         } else {
@@ -40,11 +37,15 @@ public class MatchScoreCalculationService {
     }
 
     private void initializeVariables(UUID uuid, int playerId) {
-        this.match = ongoingMatchesService.getMatch(uuid);
-        isPlayerOneServes(match, playerId);
-        this.playerOneId = match.getPlayerOne().id();
-        this.playerTwoId = match.getPlayerTwo().id();
-        this.score = match.getScore();
+        try {
+            this.match = ongoingMatchesService.getMatch(uuid);
+            isPlayerOneServes(match, playerId);
+            this.playerOneId = match.getPlayerOne().id();
+            this.playerTwoId = match.getPlayerTwo().id();
+            this.score = match.getScore();
+        } catch (NullPointerException e) {
+            throw new MatchNotFoundException("Match not found");
+        }
     }
 
     private void isPlayerOneServes(Match match, int playerId) {
@@ -57,7 +58,6 @@ public class MatchScoreCalculationService {
         } else {
             score.addPlayerTwoPoint();
         }
-
         checkPoints();
     }
 
@@ -67,7 +67,6 @@ public class MatchScoreCalculationService {
         } else {
             score.addPlayerTwoTieBreakPoints();
         }
-
         checkGames();
     }
 
@@ -130,7 +129,6 @@ public class MatchScoreCalculationService {
         } else {
             score.addPlayerTwoGames();
         }
-
         checkGames();
     }
 
@@ -177,7 +175,6 @@ public class MatchScoreCalculationService {
         } else {
             score.addPlayerTwoSets();
         }
-
         checkSets();
     }
 
