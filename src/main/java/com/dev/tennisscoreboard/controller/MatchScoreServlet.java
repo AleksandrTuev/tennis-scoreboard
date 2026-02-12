@@ -3,6 +3,7 @@ package com.dev.tennisscoreboard.controller;
 import com.dev.tennisscoreboard.dto.MatchDto;
 import com.dev.tennisscoreboard.exception.DaoException;
 import com.dev.tennisscoreboard.exception.MatchNotFoundException;
+import com.dev.tennisscoreboard.mapper.MatchMapper;
 import com.dev.tennisscoreboard.model.Match;
 import com.dev.tennisscoreboard.model.Player;
 import com.dev.tennisscoreboard.service.MatchScoreCalculationService;
@@ -36,7 +37,7 @@ public class MatchScoreServlet extends HttpServlet {
                 return; //todo ЗАГЛУШКА
             }
 
-            MatchDto matchDto = ongoingMatchesService.getMatch(uuid);
+            MatchDto matchDto = ongoingMatchesService.getMatchDto(uuid);
 
             req.setAttribute("match", matchDto);
 
@@ -58,12 +59,11 @@ public class MatchScoreServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         try {
             UUID uuid = UUID.fromString(req.getParameter("uuid"));
-
             int playerId = Integer.parseInt(req.getParameter("playerId"));
-            matchScoreCalculationService.calculateMatchScore(uuid, playerId);
-            MatchDto match = ongoingMatchesService.getMatch(uuid);
 
-            resp.sendRedirect("match-score?uuid=" + match.getUuid());
+            matchScoreCalculationService.calculateMatchScore(uuid, playerId);
+
+            resp.sendRedirect("match-score?uuid=" + uuid);
         } catch (MatchNotFoundException e) {
             resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
             resp.getWriter().println(e.getMessage());

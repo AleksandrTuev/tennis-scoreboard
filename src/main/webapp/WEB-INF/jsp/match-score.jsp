@@ -51,9 +51,9 @@
         <tr class="player1">
 <%--          <td class="table-text">Rafael Nadal</td>--%>
           <td class="table-text">${requestScope.match.playerOne.name}</td>
-          <td class="table-text">${requestScope.match.player1Sets}</td>
-          <td class="table-text">${requestScope.match.player1Games}</td>
-          <td class="table-text">${requestScope.match.player1Points}</td>
+          <td class="table-text">${requestScope.match.score.playerOneSets}</td>
+          <td class="table-text">${requestScope.match.score.playerOneGames}</td>
+          <td class="table-text">${requestScope.match.score.playerOnePoints.value}</td>
 <%--          <td class="table-text">--%>
 <%--            <div class="score-btn">Score</div>--%>
 <%--          </td>--%>
@@ -69,9 +69,9 @@
         <tr class="player2">
 <%--          <td class="table-text">Roger Federer</td>--%>
           <td class="table-text">${requestScope.match.playerTwo.name}</td>
-          <td class="table-text">${requestScope.match.player2Sets}</td>
-          <td class="table-text">${requestScope.match.player2Games}</td>
-          <td class="table-text">${requestScope.match.player2Points}</td>
+          <td class="table-text">${requestScope.match.score.playerTwoSets}</td>
+          <td class="table-text">${requestScope.match.score.playerTwoGames}</td>
+          <td class="table-text">${requestScope.match.score.playerTwoPoints.value}</td>
           <td class="table-text">
             <form action="match-score" method="post">
                 <input type="hidden" name="uuid" value="${requestScope.match.uuid}">

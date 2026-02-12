@@ -10,13 +10,11 @@ import java.util.*;
 public class OngoingMatchesService {
     private static final OngoingMatchesService INSTANCE = new OngoingMatchesService();
     private static final Map<UUID, Match> ongoingMatches;
-    private static final List<String> result;
 
     private OngoingMatchesService() {}
 
     static {
         ongoingMatches = new HashMap<>();
-        result = new ArrayList<>();
     }
 
     public static OngoingMatchesService getInstance() {
@@ -27,10 +25,19 @@ public class OngoingMatchesService {
         ongoingMatches.put(match.getUuid(), match);
     }
 
-    public MatchDto getMatch(final UUID id) {
+    public MatchDto getMatchDto(final UUID id) {
         //TODO в контроллере обработать исключение - возможно обернуть в своё исключение
         try {
             return MatchMapper.INSTANCE.toDto(ongoingMatches.get(id));
+        } catch (NullPointerException e) {
+            throw new MatchNotFoundException("No ongoing match found with id " + id);
+        }
+    }
+
+    public Match getMatch(final UUID id) {
+        //TODO в контроллере обработать исключение - возможно обернуть в своё исключение
+        try {
+            return ongoingMatches.get(id);
         } catch (NullPointerException e) {
             throw new MatchNotFoundException("No ongoing match found with id " + id);
         }
@@ -44,13 +51,5 @@ public class OngoingMatchesService {
 
     public boolean existsMatch(final UUID id) {
         return ongoingMatches.containsKey(id);
-    }
-
-    public List<String> getResult() {
-        return result;
-    }
-
-    public void setScore(int playerOneScore, int playerTwoScore) {
-        result.add("%d - %d".formatted(playerOneScore, playerTwoScore));
     }
 }

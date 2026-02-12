@@ -4,8 +4,6 @@ import lombok.*;
 
 import java.util.UUID;
 
-//@Getter
-//@Setter
 //@NoArgsConstructor //либо вместо @Setter и @NoArgumentsConstructor использовать @Builder
 @Data // Дает геттеры, сеттеры и пустой конструктор
 @NoArgsConstructor
@@ -15,12 +13,5 @@ public class MatchDto {
     private UUID uuid;
     private PlayerDto playerOne;
     private PlayerDto playerTwo;
-
-    private int player1Points;
-    private int player1Games;
-    private int player1Sets;
-
-    private int player2Points;
-    private int player2Games;
-    private int player2Sets;
+    private ScoreDto score;
 }

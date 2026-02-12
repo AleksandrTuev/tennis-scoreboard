@@ -4,13 +4,14 @@ import com.dev.tennisscoreboard.dao.MatchesDao;
 import com.dev.tennisscoreboard.dto.FinishedMatchDto;
 import com.dev.tennisscoreboard.dto.PageResponseDto;
 import com.dev.tennisscoreboard.mapper.FinishedMatchMapper;
-import com.dev.tennisscoreboard.util.ProjectConstants;
+
+import static com.dev.tennisscoreboard.util.ProjectConstants.LIMIT;
 
 import java.util.List;
 
 public class MatchesService {
     private static final MatchesService INSTANCE = new MatchesService();
-    private static final MatchesDao dao = MatchesDao.getInstance();
+    private static final MatchesDao matchesDao = MatchesDao.getInstance();
 
     private MatchesService() {}
 
@@ -19,24 +20,20 @@ public class MatchesService {
     }
 
     public PageResponseDto<FinishedMatchDto> getMatchesPage(int page) {
-        List<FinishedMatchDto> matches = FinishedMatchMapper.INSTANCE.toDtoList(dao.findAll(page, ProjectConstants.LIMIT));
+        List<FinishedMatchDto> matches = FinishedMatchMapper.INSTANCE.toDtoList(matchesDao.findAll(page, LIMIT));
         long totalCount = getCountMatches();
-        int totalPages = (int) Math.ceil((double) totalCount / (double) ProjectConstants.LIMIT);
+        int totalPages = (int) Math.ceil((double) totalCount / (double) LIMIT);
 
         return PageResponseDto.<FinishedMatchDto>builder()
                 .data(matches)
                 .currentPage(page)
-                .pageSize(ProjectConstants.LIMIT)
+                .pageSize(LIMIT)
                 .totalElements(totalCount)
                 .totalPages(totalPages)
                 .build();
     }
 
-//    private String getPlayerName (int playerId) {
-//        return MatchesDao.getInstance().getName(playerId);
-//    }
-//
     public long getCountMatches () {
-        return dao.getCount();
+        return matchesDao.getCount();
     }
 }

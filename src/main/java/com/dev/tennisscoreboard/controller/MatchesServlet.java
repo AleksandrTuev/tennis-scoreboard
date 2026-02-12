@@ -9,8 +9,9 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import static com.dev.tennisscoreboard.util.ProjectConstants.START_PAGE;
+
 import java.io.IOException;
-import java.util.List;
 
 @WebServlet ("/matches")
 public class MatchesServlet extends HttpServlet {
@@ -19,14 +20,7 @@ public class MatchesServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String pageParam = req.getParameter("page");
-        int currentPage = (pageParam != null) ? Integer.parseInt(pageParam) : ProjectConstants.START_PAGE;
-
-//        List<String[]> matcheList;
-//        matcheList = MatchesService.getInstance().getMatches(currentPage);
-//        req.setAttribute("page", currentPage);
-//        req.setAttribute("limit",ProjectConstants.LIMIT);
-//        req.setAttribute("matchesList", matcheList);
-//        req.setAttribute("countMatches",MatchesService.getInstance().getCountMatches());
+        int currentPage = (pageParam != null) ? Integer.parseInt(pageParam) : START_PAGE;
 
         req.setAttribute("matches",MatchesService.getInstance().getMatchesPage(currentPage));
         req.getRequestDispatcher(JSPUtil.getJSPPath("matches")).forward(req, resp);
@@ -36,7 +30,6 @@ public class MatchesServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         //todo будет работать когда будем вносить данный в поисковую строку - ПРОВЕРИТЬ ТЕОРИЮ
         int page = Integer.parseInt(req.getParameter("page"));
-//        matchesService.getMatchesPage(page); //todo не нужно
         resp.sendRedirect("matches?page=" + page);
     }
 }

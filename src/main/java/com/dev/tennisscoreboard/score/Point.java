@@ -16,6 +16,10 @@ public enum Point {
         this.value = value;
     }
 
+    public String getValue() {
+        return value;
+    }
+
     public Point next() {
         return switch (this) {
             case ZERO -> FIFTEEN;

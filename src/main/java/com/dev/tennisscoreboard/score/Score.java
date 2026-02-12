@@ -1,8 +1,12 @@
 package com.dev.tennisscoreboard.score;
 
 import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
 
 @Getter
+@Setter
+@ToString
 public class Score {
     private Point playerOnePoints;
     private int playerOneGames;
@@ -28,19 +32,19 @@ public class Score {
     }
 
     public void addPlayerOnePoint() {
-        this.playerOnePoints = playerOnePoints.next();
+        this.playerOnePoints = this.playerOnePoints.next();
     }
 
     public void removePlayerOnePoint() {
-        this.playerOnePoints = playerOnePoints.previous();
+        this.playerOnePoints = this.playerOnePoints.previous();
     }
 
     public void addPlayerTwoPoint() {
-        this.playerTwoPoints = playerTwoPoints.next();
+        this.playerTwoPoints = this.playerTwoPoints.next();
     }
 
     public void removePlayerTwoPoint() {
-        this.playerTwoPoints = playerTwoPoints.previous();
+        this.playerTwoPoints = this.playerTwoPoints.previous();
     }
 
     public void addPlayerOneGames() {

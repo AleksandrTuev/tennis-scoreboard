@@ -8,7 +8,4 @@ import org.mapstruct.factory.Mappers;
 @Mapper
 public interface PlayerMapper extends Mappable<Player, PlayerDto> {
     PlayerMapper INSTANCE = Mappers.getMapper(PlayerMapper.class);
-
-//    @Override
-//    PlayerDto toDto(Player player);
 }

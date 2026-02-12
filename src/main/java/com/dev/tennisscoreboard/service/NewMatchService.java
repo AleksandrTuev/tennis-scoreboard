@@ -1,11 +1,9 @@
 package com.dev.tennisscoreboard.service;
 
 import com.dev.tennisscoreboard.dao.NewMatchDao;
-import com.dev.tennisscoreboard.dto.PlayerDto;
-import com.dev.tennisscoreboard.mapper.Mappable;
-import com.dev.tennisscoreboard.mapper.PlayerMapper;
 import com.dev.tennisscoreboard.model.Match;
 import com.dev.tennisscoreboard.model.Player;
+import com.dev.tennisscoreboard.score.Score;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -27,7 +25,7 @@ public class NewMatchService {
             Player playerOne = getPlayer(namePlayer1);
             Player playerTwo = getPlayer(namePlayer2);
 
-            Match match = new Match(uuid, playerOne, playerTwo);
+            Match match = new Match(uuid, playerOne, playerTwo,new Score()); //todo test
             OngoingMatchesService.getInstance().saveMatch(match);
 
             return uuid.toString();

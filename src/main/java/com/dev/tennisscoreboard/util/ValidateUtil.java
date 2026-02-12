@@ -2,8 +2,9 @@ package com.dev.tennisscoreboard.util;
 
 import com.dev.tennisscoreboard.exception.ValidationException;
 
+import static com.dev.tennisscoreboard.util.ProjectConstants.MAX_NAME_LENGTH;
+
 public class ValidateUtil {
-    private static final int MAX_NAME_LENGTH = 35;
 
     private ValidateUtil() {}
 

@@ -1,6 +1,5 @@
 package com.dev.tennisscoreboard.service;
 
-import com.dev.tennisscoreboard.mapper.MatchMapper;
 import com.dev.tennisscoreboard.model.Match;
 import com.dev.tennisscoreboard.score.Point;
 import com.dev.tennisscoreboard.score.Score;
@@ -24,7 +23,7 @@ public class MatchScoreCalculationService {
     }
 
     public void calculateMatchScore(UUID uuid, int playerId) {
-        match = MatchMapper.INSTANCE.toEntity(ongoingMatchesService.getMatch(uuid));
+        match = ongoingMatchesService.getMatch(uuid);
         if (match == null) {
             return;
         }
@@ -68,14 +67,17 @@ public class MatchScoreCalculationService {
     private void checkPoints() {
         /// If player1 -> ADVANTAGE and player2 -> points < 40 => player1 -> Game++
         /// If player2 -> ADVANTAGE and player1 -> points < 40 => player2 -> Game++
-        if ((score.getPlayerOnePoints().equals(Point.ADVANTAGE)) && (Integer.parseInt(score.getPlayerTwoPoints().getValue()) < 40)) {
+        if ((score.getPlayerOnePoints().equals(Point.ADVANTAGE))
+            && (Integer.parseInt(score.getPlayerTwoPoints().getValue()) < 40)) {
             addGame();
-        } else if ((score.getPlayerTwoPoints().equals(Point.ADVANTAGE)) && (Integer.parseInt(score.getPlayerOnePoints().getValue()) < 40)) {
+        } else if ((score.getPlayerTwoPoints().equals(Point.ADVANTAGE))
+                   && (Integer.parseInt(score.getPlayerOnePoints().getValue()) < 40)) {
             addGame();
         }
 
         /// DEUCE
-        if ((score.getPlayerOnePoints().equals(Point.FORTY)) && (score.getPlayerTwoPoints().equals(Point.FORTY))) {
+        if ((score.getPlayerOnePoints().equals(Point.FORTY))
+            && (score.getPlayerTwoPoints().equals(Point.FORTY))) {
             /// player1 - player2 (40 - 40) (DEUCE)
             if (playerOneServer) {
                 /// player1 point++
@@ -84,7 +86,8 @@ public class MatchScoreCalculationService {
                 /// player2 point++
                 addPoint();
             }
-        } else if ((score.getPlayerOnePoints().equals(Point.ADVANTAGE)) && (score.getPlayerTwoPoints().equals(Point.FORTY))) {
+        } else if ((score.getPlayerOnePoints().equals(Point.ADVANTAGE))
+                   && (score.getPlayerTwoPoints().equals(Point.FORTY))) {
             /// player1 - player2 (AD - 40)
             if (playerOneServer) {
                 /// player1 point++
@@ -96,7 +99,8 @@ public class MatchScoreCalculationService {
                 /// player1 - player2 (40 - 40)
                 score.removePlayerOnePoint();
             }
-        } else if ((score.getPlayerOnePoints().equals(Point.FORTY)) && (score.getPlayerTwoPoints().equals(Point.ADVANTAGE))) {
+        } else if ((score.getPlayerOnePoints().equals(Point.FORTY))
+                   && (score.getPlayerTwoPoints().equals(Point.ADVANTAGE))) {
             /// player1 - player2 (40 - AD)
             if (!playerOneServer) {
                 /// player2 point++

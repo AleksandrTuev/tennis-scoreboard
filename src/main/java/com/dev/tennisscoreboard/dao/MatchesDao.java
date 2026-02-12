@@ -5,7 +5,6 @@ import com.dev.tennisscoreboard.exception.DataBaseConnectionException;
 import com.dev.tennisscoreboard.model.FinishedMatch;
 import com.dev.tennisscoreboard.model.Player;
 import com.dev.tennisscoreboard.util.ConnectionManager;
-import com.dev.tennisscoreboard.util.ProjectConstants;
 
 import java.sql.*;
 import java.util.ArrayList;
