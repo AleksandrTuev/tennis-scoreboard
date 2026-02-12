@@ -49,34 +49,55 @@
         </thead>
         <tbody>
         <tr class="player1">
-<%--          <td class="table-text">Rafael Nadal</td>--%>
           <td class="table-text">${requestScope.match.playerOne.name}</td>
           <td class="table-text">${requestScope.match.score.playerOneSets}</td>
           <td class="table-text">${requestScope.match.score.playerOneGames}</td>
-          <td class="table-text">${requestScope.match.score.playerOnePoints.value}</td>
-<%--          <td class="table-text">--%>
-<%--            <div class="score-btn">Score</div>--%>
-<%--          </td>--%>
+          <td class="table-text">
+            <c:choose>
+              <c:when test="${(requestScope.match.score.playerOnePoints == 'FORTY')
+              and(requestScope.match.score.playerTwoPoints == 'FORTY')}">
+                  DEUCE
+              </c:when>
+              <c:when test="${(requestScope.match.score.playerOneGames == 6)
+              and(requestScope.match.score.playerTwoGames == 6)}">
+                    ${requestScope.match.score.playerOneTieBreakPoints} (Tie-break)
+              </c:when>
+              <c:otherwise>
+                  ${requestScope.match.score.playerOnePoints.value}
+              </c:otherwise>
+            </c:choose>
+          </td>
           <td class="table-text">
               <form action="match-score" method="post">
                   <input type="hidden" name="uuid" value="${requestScope.match.uuid}">
                   <input type="hidden" name="playerId" value="${requestScope.match.playerOne.id}">
-<%--                  <div class="score-btn">Score</div>--%>
                   <button type="submit" class="score-btn">Score</button>
               </form>
           </td>
         </tr>
         <tr class="player2">
-<%--          <td class="table-text">Roger Federer</td>--%>
           <td class="table-text">${requestScope.match.playerTwo.name}</td>
           <td class="table-text">${requestScope.match.score.playerTwoSets}</td>
           <td class="table-text">${requestScope.match.score.playerTwoGames}</td>
-          <td class="table-text">${requestScope.match.score.playerTwoPoints.value}</td>
+          <td class="table-text">
+            <c:choose>
+              <c:when test="${(requestScope.match.score.playerOnePoints == 'FORTY')
+              and(requestScope.match.score.playerTwoPoints == 'FORTY')}">
+                  DEUCE
+              </c:when>
+              <c:when test="${(requestScope.match.score.playerOneGames == 6)
+              and(requestScope.match.score.playerTwoGames == 6)}">
+                    ${requestScope.match.score.playerTwoTieBreakPoints} (Tie-break)
+              </c:when>
+              <c:otherwise>
+                  ${requestScope.match.score.playerTwoPoints.value}
+              </c:otherwise>
+            </c:choose>
+          </td>
           <td class="table-text">
             <form action="match-score" method="post">
                 <input type="hidden" name="uuid" value="${requestScope.match.uuid}">
                 <input type="hidden" name="playerId" value="${requestScope.match.playerTwo.id}">
-<%--                <div class="score-btn">Score</div>--%>
                 <button type="submit" class="score-btn">Score</button>
             </form>
           </td>
