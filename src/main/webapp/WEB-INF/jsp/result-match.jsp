@@ -35,47 +35,24 @@
     </section>
 </header>
 <main>
-    <div class="container">
+    <div class="match-result-container">
         <h1>Match result</h1>
         <div class="match-result-image"></div>
-        <section class="score">
-            <table class="table">
-                <tr class="table-text">
-                    <th class="table-text">${sessionScope.namePlayerOne} VS ${sessionScope.namePlayerTwo}</th>
-                </tr>
-            </table>
-            <table class="table">
-                <thead class="result">
-                <tr>
-                    <th class="table-text">Sets</th>
-                    <th class="table-text">Games</th>
-                </tr>
+        <section class="section-match-result">
+            <table class="table-result-match">
+                <thead class="match-result">
+                    <tr class="table-text">
+                        <th class="table-text">${requestScope.match.playerOne.name}</th>
+                        <th class="table-text">VS</th>
+                        <th class="table-text">${requestScope.match.playerTwo.name}</th>
+                    </tr>
                 </thead>
                 <tbody>
-                <tr class="sets">
-<%--                    <td class="table-text">1</td>--%>
-<%--                    <td class="table-text">5-7</td>--%>
-
-<%--                    <c:forEach var="index" begin="0" end="${fn:length(requestScope.result)}">--%>
-<%--                        <td class="table-text">var</td>--%>
-<%--                        <td class="table-text">${requestScope.result}</td>--%>
-<%--                    </c:forEach>--%>
-
-<%--                    <c:forEach var="index" begin="0" end="${fn:length(requestScope.result) - 1}">--%>
-<%--                        <tr>--%>
-<%--                            <td class="table-text"> + 1</td>--%>
-<%--                            <td class="table-text">${requestScope.result[index]}</td>--%>
-
-<%--                        </tr>--%>
-<%--                    </c:forEach>--%>
-                    <c:forEach var="item" items="${requestScope.result}" varStatus="status">
-                        <tr>
-                            <td class="table-text">${status.index + 1}</td>
-                            <td class="table-text">${item}</td>
-
-                        </tr>
-                    </c:forEach>
-                </tr>
+                    <tr class="sets">
+                        <td class="table-text">${requestScope.match.score.playerOneSets}</td>
+                        <td class="table-text"></td>
+                        <td class="table-text">${requestScope.match.score.playerTwoSets}</td>
+                    </tr>
                 </tbody>
             </table>
         </section>
