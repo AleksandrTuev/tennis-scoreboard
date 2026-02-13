@@ -60,8 +60,9 @@ public class MatchScoreServlet extends HttpServlet {
                 MatchDto match = ongoingMatchesService.deleteMatch(uuid);
                 req.setAttribute("match", match);
                 req.getRequestDispatcher(JSPUtil.getJSPPath("result-match")).forward(req, resp);
+            } else {
+                resp.sendRedirect("match-score?uuid=" + uuid);
             }
-            resp.sendRedirect("match-score?uuid=" + uuid);
 
         } catch (MatchNotFoundException e) {
             resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
