@@ -40,7 +40,7 @@ public class MatchScoreCalculationService {
             this.playerTwoId = match.getPlayerTwo().id();
             this.score = match.getScore();
         } catch (NullPointerException e) {
-            throw new MatchNotFoundException("Match not found");
+            throw new MatchNotFoundException("Match not found", e);
         }
     }
 

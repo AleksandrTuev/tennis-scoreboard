@@ -32,7 +32,7 @@ public class OngoingMatchesService {
         try {
             return MatchMapper.INSTANCE.toDto(ongoingMatches.get(id));
         } catch (NullPointerException e) {
-            throw new MatchNotFoundException("No ongoing match found with id " + id);
+            throw new MatchNotFoundException("No ongoing match found with id " + id, e);
         }
     }
 
@@ -41,7 +41,7 @@ public class OngoingMatchesService {
         try {
             return ongoingMatches.get(id);
         } catch (NullPointerException e) {
-            throw new MatchNotFoundException("No ongoing match found with id " + id);
+            throw new MatchNotFoundException("No ongoing match found with id " + id, e);
         }
     }
 

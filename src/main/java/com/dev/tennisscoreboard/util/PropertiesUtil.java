@@ -18,9 +18,9 @@ public final class PropertiesUtil {
         try (InputStream resourceAsStream = PropertiesUtil.class.getClassLoader().getResourceAsStream("application.properties")) {
             PROPERTIES.load(resourceAsStream);
         } catch (FileNotFoundException e) {
-            throw new DataBaseConnectionException("File 'application.properties' not found");
+            throw new DataBaseConnectionException("File 'application.properties' not found", e);
         } catch (IOException e) {
-            throw new DataBaseConnectionException("Error reading file 'application.properties'");
+            throw new DataBaseConnectionException("Error reading file 'application.properties'", e);
         }
     }
 
