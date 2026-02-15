@@ -1,11 +1,8 @@
 package com.dev.tennisscoreboard.controller;
 
-import com.dev.tennisscoreboard.dto.FinishedMatchDto;
 import com.dev.tennisscoreboard.dto.MatchDto;
 import com.dev.tennisscoreboard.exception.DaoException;
 import com.dev.tennisscoreboard.exception.MatchNotFoundException;
-import com.dev.tennisscoreboard.service.FinishedMatchesPersistenceService;
-import com.dev.tennisscoreboard.service.MatchScoreCalculationService;
 import com.dev.tennisscoreboard.service.OngoingMatchesService;
 import com.dev.tennisscoreboard.util.JSPUtil;
 import jakarta.servlet.ServletException;
@@ -30,20 +27,13 @@ public class MatchScoreServlet extends HttpServlet {
                 req.setAttribute("match", matchDto);
                 req.getRequestDispatcher(JSPUtil.getJSPPath("match-score")).forward(req, resp);
             } else {
-//                FinishedMatchDto finishedMatchDto = finishedMatchesPersistenceService.getMatch(uuid);
-                resp.sendRedirect("result-match");
+                throw new MatchNotFoundException("match not found");
             }
-
-
-        } catch (MatchNotFoundException e) {
+        } catch (MatchNotFoundException | IllegalArgumentException e) {
             resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
             resp.getWriter().println(e.getMessage());
-            //todo подумать что нужно вывести на экран, м.б. html страницу
-//            req.setAttribute("error", e.getMessage());
-//            req.getRequestDispatcher(JSPUtil.getJSPPath("new-match")).forward(req, resp);
         } catch (DaoException e) {
             resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            //todo
         }
     }
 
@@ -53,7 +43,6 @@ public class MatchScoreServlet extends HttpServlet {
             UUID uuid = UUID.fromString(req.getParameter("uuid"));
             int playerId = Integer.parseInt(req.getParameter("playerId"));
 
-//            matchScoreCalculationService.calculateMatchScore(uuid, playerId);
             ongoingMatchesService.updateMatch(uuid, playerId);
 
             if (ongoingMatchesService.isMatchOver()) {
@@ -67,10 +56,8 @@ public class MatchScoreServlet extends HttpServlet {
         } catch (MatchNotFoundException e) {
             resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
             resp.getWriter().println(e.getMessage());
-            //todo подумать что нужно вывести на экран, м.б. html страницу
         } catch (DaoException e) {
             resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            //todo
         }
     }
 }

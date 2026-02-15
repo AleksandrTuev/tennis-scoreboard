@@ -25,8 +25,12 @@ public final class ConnectionManager {
                     PropertiesUtil.get(URL_KEY),
                     PropertiesUtil.get(USER_KEY),
                     PropertiesUtil.get(PASSWORD_KEY));
-        } catch (SQLException | ClassNotFoundException e) {
+        } catch (SQLException e) {
+            throw new DataBaseConnectionException("Database connection error", e);
+        } catch (ClassNotFoundException e) {
             throw new DataBaseConnectionException("Database driver not found", e);
+        } catch (Exception e) {
+            throw new DataBaseConnectionException("An unexpected error occurred while initializing the driver", e);
         }
     }
 }

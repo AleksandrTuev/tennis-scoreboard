@@ -9,14 +9,20 @@ public class ValidateUtil {
     private ValidateUtil() {}
 
     public static void validateNames(String name1, String name2) {
-        checkOnNullAndEmpty(name1, name2);
-        checkNameValidity(name1, name2);
+        validateName(name1);
+        validateName(name2);
+
         checkDuplicates(name1, name2);
         checkLengths(name1, name2);
     }
 
+    public static void validateName(String name) {
+        checkOnNullAndEmpty(name);
+        checkNameValidity(name);
+    }
+
     private static void checkDuplicates(String name1, String name2) {
-        if (name1.trim().equals(name2.trim())) {
+        if (name1.strip().equals(name2.strip())) {
             throw new ValidationException("Duplicate names invalid");
         }
     }
@@ -30,15 +36,15 @@ public class ValidateUtil {
         }
     }
 
-    private static void checkOnNullAndEmpty(String name1, String name2) {
-        if ((name1.isBlank()) || (name2.isBlank())) {
+    private static void checkOnNullAndEmpty(String name) {
+        if (name.isBlank()) {
             throw new ValidationException("Invalid player name");
         }
     }
 
-    private static void checkNameValidity(String name1, String name2) {
+    private static void checkNameValidity(String name) {
         String regex = "^(?=.*[\\d\\p{Punct}])(?!.*\\s{2,})[\\p{L}\\s\\d\\p{Punct}]*$";
-        if ((name1.matches(regex)) || (name2.matches(regex))) {
+        if (name.matches(regex)) {
             throw new ValidationException("Invalid player name");
         }
     }

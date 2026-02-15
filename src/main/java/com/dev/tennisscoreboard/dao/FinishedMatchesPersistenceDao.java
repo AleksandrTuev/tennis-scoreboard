@@ -10,13 +10,16 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public class FinishedMatchesPersistenceDao {
     private static final FinishedMatchesPersistenceDao INSTANCE = new FinishedMatchesPersistenceDao();
     private static final String SAVE_FINISHED_MATCH = """
-            INSERT INTO matches (id, player1, player2, winner) VALUES (?, ?, ?, ?)""";
+            INSERT INTO matches (id, player1, player2, winner)
+            VALUES (?, ?, ?, ?)""";
     private static final String FIND_FINISHED_MATCH_BY_UUID = """
             SELECT m.id,
                    p1.id as p1_id, p1.name as p1_name,
@@ -27,6 +30,20 @@ public class FinishedMatchesPersistenceDao {
             JOIN players as p2 ON m.player2 = p2.id
             JOIN players as winner ON m.winner = winner.id
             WHERE m.id = ?""";
+    private static final String FIND_ALL_BY_PLAYER_NAME = """
+            SELECT m.id,
+            p1.id as p1_id, p1.name as p1_name,
+            p2.id as p2_id, p2.name as p2_name,
+            winner.id as winner_id, winner.name as winner_name
+            FROM matches as m
+            JOIN players as p1 ON m.player1 = p1.id
+            JOIN players as p2 ON m.player2 = p2.id
+            JOIN players as winner ON m.winner = winner.id
+            WHERE p1.name = ? OR p2.name = ?
+            ORDER BY m.id DESC
+            LIMIT ?
+            OFFSET ?""";
+    //todo общее тело запроса вынести в отдельную переменную
 
     private FinishedMatchesPersistenceDao() {}
 
@@ -42,10 +59,10 @@ public class FinishedMatchesPersistenceDao {
             statement.setInt(3, player2id);
             statement.setInt(4, winnerId);
             statement.executeUpdate();
-        }catch (RuntimeException e) {
-            throw new RuntimeException(e);
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DaoException("failed to retrieve data", e);
+        } catch (DataBaseConnectionException e) {
+            throw new DaoException("cannot connect to DB connection", e);
         }
     }
 
@@ -57,21 +74,49 @@ public class FinishedMatchesPersistenceDao {
 
             //todo написать маппер
             if (resultSet.next()) {
-                Player player1 = new Player(resultSet.getInt("p1_id"), resultSet.getString("p1_name"));
-                Player player2 = new Player(resultSet.getInt("p2_id"), resultSet.getString("p2_name"));
-                Player winner = new Player(resultSet.getInt("winner_id"), resultSet.getString("winner_name"));
-
-                return Optional.of(new FinishedMatch(
-                        resultSet.getObject(1, UUID.class),
-                        player1,
-                        player2,
-                        winner
-                ));
+                return Optional.of(getFinishedMatch(resultSet));
             }
-        } catch (SQLException | DataBaseConnectionException e) {
-            throw new DaoException("cannot open DB connection", e);
+        } catch (SQLException e) {
+            throw new DaoException("error while fetching matches", e);
+        } catch (DataBaseConnectionException e) {
+            throw new DaoException("cannot connect to DB connection", e);
         }
         return Optional.empty();
+    }
+
+    public List<FinishedMatch> findFinishedMatchesByPlayer(String playerName, int page, int limit) {
+        List<FinishedMatch> finishedMatchesList = new ArrayList<>();
+
+        try(Connection connection = ConnectionManager.get();
+        PreparedStatement preparedStatement = connection.prepareStatement(FIND_ALL_BY_PLAYER_NAME)) {
+            preparedStatement.setString(1, playerName);
+            preparedStatement.setString(2, playerName);
+            preparedStatement.setInt(3, limit);
+            preparedStatement.setInt(4, (page - 1) * limit);
+            preparedStatement.executeQuery();
+
+            ResultSet resultSet = preparedStatement.getResultSet();
+            while (resultSet.next()) {
+                finishedMatchesList.add(getFinishedMatch(resultSet));
+            }
+            return finishedMatchesList;
+        } catch (SQLException e) {
+            throw new DaoException("error while fetching matches", e);
+        } catch (DataBaseConnectionException e) {
+            throw new DaoException("cannot open DB connection", e);
+        }
+    }
+
+    private FinishedMatch getFinishedMatch(ResultSet resultSet) throws SQLException {
+        Player player1 = new Player(resultSet.getInt("p1_id"), resultSet.getString("p1_name"));
+        Player player2 = new Player(resultSet.getInt("p2_id"), resultSet.getString("p2_name"));
+        Player winner = new Player(resultSet.getInt("winner_id"), resultSet.getString("winner_name"));
+
+        return new FinishedMatch(
+                resultSet.getObject(1, UUID.class),
+                player1,
+                player2,
+                winner);
     }
 
 }

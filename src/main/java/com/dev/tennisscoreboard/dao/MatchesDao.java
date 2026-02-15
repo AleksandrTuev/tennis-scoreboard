@@ -38,6 +38,14 @@ public class MatchesDao {
             SELECT COUNT(*) as count
             FROM matches""";
 
+    private static final String GET_COUNT_BY_PLAYER_NAME = """
+            SELECT COUNT(*) as count
+            FROM matches as m
+            JOIN players as p1 ON m.player1 = p1.id
+            JOIN players as p2 ON m.player2 = p2.id
+            JOIN players as winner ON m.winner = winner.id
+            WHERE p1.name = ? OR p2.name = ?""";
+
     private MatchesDao() {}
 
     public static MatchesDao getInstance() {
@@ -63,10 +71,10 @@ public class MatchesDao {
         List<FinishedMatch> matches = new ArrayList<>();
 
         try (Connection connection = ConnectionManager.get();
-             PreparedStatement statement = connection.prepareStatement(FIND_MATCHES)) {
-            statement.setInt(1, limit);
-            statement.setInt(2, (pageNumber - 1) * limit);
-            ResultSet resultSet = statement.executeQuery();
+             PreparedStatement preparedStatement = connection.prepareStatement(FIND_MATCHES)) {
+            preparedStatement.setInt(1, limit);
+            preparedStatement.setInt(2, (pageNumber - 1) * limit);
+            ResultSet resultSet = preparedStatement.executeQuery();
 
 
             while (resultSet.next()) {
@@ -86,7 +94,7 @@ public class MatchesDao {
             }
             return matches;
         } catch (SQLException e) {
-            throw new DaoException("Error while fetching matches", e);
+            throw new DaoException("error while fetching matches", e);
         } catch (DataBaseConnectionException e) {
             throw new DaoException("cannot open DB connection", e);
         }
@@ -98,6 +106,19 @@ public class MatchesDao {
              ResultSet resultSet = statement.executeQuery();
              resultSet.next();
              return resultSet.getInt("count");
+        } catch (SQLException | DataBaseConnectionException e) {
+            throw new DaoException("cannot open DB connection", e);
+        }
+    }
+
+    public long getCountByPlayerName(String playerName) {
+        try(Connection connection = ConnectionManager.get();
+            PreparedStatement preparedStatement = connection.prepareStatement(GET_COUNT_BY_PLAYER_NAME)) {
+            preparedStatement.setString(1, playerName);
+            preparedStatement.setString(2, playerName);
+            ResultSet resultSet = preparedStatement.executeQuery();
+            resultSet.next();
+            return resultSet.getInt("count");
         } catch (SQLException | DataBaseConnectionException e) {
             throw new DaoException("cannot open DB connection", e);
         }
