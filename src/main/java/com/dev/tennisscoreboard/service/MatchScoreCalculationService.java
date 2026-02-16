@@ -183,12 +183,7 @@ public class MatchScoreCalculationService {
         }
     }
 
-//    private void deleteMatchFromOngoingMatches() {
-//        OngoingMatchesService.getInstance().deleteMatch(match.getUuid());
-//    }
-
     private void saveFinishedMatch(int winnerPlayerId) {
         finishedMatchesPersistenceService.saveMatch(match, winnerPlayerId);
-//        deleteMatchFromOngoingMatches();
     }
 }

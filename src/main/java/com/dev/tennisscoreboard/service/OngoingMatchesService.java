@@ -28,7 +28,6 @@ public class OngoingMatchesService {
     }
 
     public MatchDto getMatchDto(final UUID id) {
-        //TODO в контроллере обработать исключение - возможно обернуть в своё исключение
         try {
             return MatchMapper.INSTANCE.toDto(ongoingMatches.get(id));
         } catch (NullPointerException e) {
@@ -37,7 +36,6 @@ public class OngoingMatchesService {
     }
 
     public Match getMatch(final UUID id) {
-        //TODO в контроллере обработать исключение - возможно обернуть в своё исключение
         try {
             return ongoingMatches.get(id);
         } catch (NullPointerException e) {

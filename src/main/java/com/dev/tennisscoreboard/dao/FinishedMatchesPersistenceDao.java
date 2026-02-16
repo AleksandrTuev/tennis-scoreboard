@@ -12,69 +12,55 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 public class FinishedMatchesPersistenceDao {
     private static final FinishedMatchesPersistenceDao INSTANCE = new FinishedMatchesPersistenceDao();
-    private static final String SAVE_FINISHED_MATCH = """
-            INSERT INTO matches (id, player1, player2, winner)
-            VALUES (?, ?, ?, ?)""";
-    private static final String FIND_FINISHED_MATCH_BY_UUID = """
+    private static final String SELECT_MATCH_WITH_PLAYERS = """
             SELECT m.id,
                    p1.id as p1_id, p1.name as p1_name,
                    p2.id as p2_id, p2.name as p2_name,
                    winner.id as winner_id, winner.name as winner_name
+            """;
+    private static final String JOIN_MATCHES_WITH_PLAYERS = """
             FROM matches as m
             JOIN players as p1 ON m.player1 = p1.id
             JOIN players as p2 ON m.player2 = p2.id
             JOIN players as winner ON m.winner = winner.id
-            WHERE m.id = ?""";
-    private static final String FIND_ALL_BY_PLAYER_NAME = """
-            SELECT m.id,
-            p1.id as p1_id, p1.name as p1_name,
-            p2.id as p2_id, p2.name as p2_name,
-            winner.id as winner_id, winner.name as winner_name
-            FROM matches as m
-            JOIN players as p1 ON m.player1 = p1.id
-            JOIN players as p2 ON m.player2 = p2.id
-            JOIN players as winner ON m.winner = winner.id
+            """;
+
+    private static final String SAVE_FINISHED_MATCH = """
+            INSERT INTO matches (id, player1, player2, winner)
+            VALUES (?, ?, ?, ?)""";
+    private static final String FIND_FINISHED_MATCH_BY_UUID =
+            SELECT_MATCH_WITH_PLAYERS +
+            JOIN_MATCHES_WITH_PLAYERS + """
+            WHERE m.id = ?
+            """;
+    private static final String FIND_ALL_BY_PLAYER_NAME =
+            SELECT_MATCH_WITH_PLAYERS +
+            JOIN_MATCHES_WITH_PLAYERS + """
             WHERE p1.name = ? OR p2.name = ?
-            ORDER BY m.id DESC
-            LIMIT ?
-            OFFSET ?""";
-    private static final String FIND_MATCHES = """
-            SELECT
-                m.id,
-                p1.id as p1_id, p1.name as p1_name,
-                p2.id as p2_id, p2.name as p2_name,
-                winner.id as winner_id, winner.name as winner_name
-            FROM matches as m
-            JOIN players as p1 ON m.player1 = p1.id
-            JOIN players as p2 ON m.player2 = p2.id
-            JOIN players as winner ON m.winner = winner.id
             ORDER BY m.id DESC
             LIMIT ?
             OFFSET ?
             """;
-    private static final String FIND_PLAYER_BY_ID = """
-            SELECT name
-            FROM players 
-            WHERE id = ?""";
-
+    private static final String FIND_MATCHES =
+            SELECT_MATCH_WITH_PLAYERS +
+            JOIN_MATCHES_WITH_PLAYERS + """
+            ORDER BY m.id DESC
+            LIMIT ?
+            OFFSET ?
+            """;
     private static final String GET_COUNT = """
             SELECT COUNT(*) as count
             FROM matches""";
-
     private static final String GET_COUNT_BY_PLAYER_NAME = """
             SELECT COUNT(*) as count
-            FROM matches as m
-            JOIN players as p1 ON m.player1 = p1.id
-            JOIN players as p2 ON m.player2 = p2.id
-            JOIN players as winner ON m.winner = winner.id
-            WHERE p1.name = ? OR p2.name = ?""";
+            """ + JOIN_MATCHES_WITH_PLAYERS + """
+            WHERE p1.name = ? OR p2.name = ?
+            """;
 
-    //todo общее тело запроса вынести в отдельную переменную
     private FinishedMatchesPersistenceDao() {}
 
     public static FinishedMatchesPersistenceDao getInstance() {
@@ -114,23 +100,6 @@ public class FinishedMatchesPersistenceDao {
         } catch (DataBaseConnectionException e) {
             throw new DaoException("cannot open DB connection", e);
         }
-    }
-
-    public Optional<FinishedMatch> findFinishedMatchByUuid(UUID uuid) {
-        try (Connection connection = ConnectionManager.get();
-        PreparedStatement preparedStatement = connection.prepareStatement(FIND_FINISHED_MATCH_BY_UUID)) {
-            preparedStatement.setObject(1, uuid);
-            ResultSet resultSet = preparedStatement.executeQuery();
-
-            if (resultSet.next()) {
-                return Optional.of(getFinishedMatch(resultSet));
-            }
-        } catch (SQLException e) {
-            throw new DaoException("error while fetching matches", e);
-        } catch (DataBaseConnectionException e) {
-            throw new DaoException("cannot connect to DB connection", e);
-        }
-        return Optional.empty();
     }
 
     public List<FinishedMatch> findFinishedMatchesByPlayer(String playerName, int page, int limit) {

@@ -4,11 +4,9 @@ import lombok.*;
 
 import java.util.UUID;
 
-//@NoArgsConstructor //либо вместо @Setter и @NoArgumentsConstructor использовать @Builder
-@Data // Дает геттеры, сеттеры и пустой конструктор
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
-//Для DTO объектов вместо @Setter и @Getter лучше использовать @Data так там есть и @Setter, @Getter, @ToString и @HashCode
 public class MatchDto {
     private UUID uuid;
     private PlayerDto playerOne;

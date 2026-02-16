@@ -7,5 +7,4 @@ public interface Mappable<E, D>{
     E toEntity(D dto);
 
     List<D> toDtoList(List<E> entities);
-    List<E> toEntityList(List<D> dtos);
 }

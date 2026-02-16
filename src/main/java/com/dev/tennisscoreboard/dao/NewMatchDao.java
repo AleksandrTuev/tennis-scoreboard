@@ -10,9 +10,11 @@ public class NewMatchDao {
     private static final NewMatchDao INSTANCE = new NewMatchDao();
 
     private static final String SAVE_PLAYER = """
-            INSERT INTO players(name) VALUES (?)""";
+            INSERT INTO players(name) VALUES (?)
+            """;
     private static final String FIND_BY_NAME = """
-            SELECT id, name FROM players WHERE name=?""";
+            SELECT id, name FROM players WHERE name=?
+            """;
 
     private NewMatchDao() {}
 

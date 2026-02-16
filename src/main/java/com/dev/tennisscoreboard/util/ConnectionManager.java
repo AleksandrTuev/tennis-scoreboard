@@ -14,10 +14,6 @@ public final class ConnectionManager {
     private ConnectionManager() {
     }
 
-    //todo реализовать connection pool
-    //todo реализовать фильтр в сервлетах
-    //todo реализовать библиотеку чтобы не было бойлерплейта
-
     public static Connection get() {
         try {
             Class.forName("org.h2.Driver");

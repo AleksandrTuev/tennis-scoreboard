@@ -10,7 +10,6 @@ import lombok.ToString;
 @ToString
 @NoArgsConstructor
 public class FinishedMatchDto {
-    //todo унаследовать у MatchDto
     private PlayerDto playerOne;
     private PlayerDto playerTwo;
     private PlayerDto winner;
