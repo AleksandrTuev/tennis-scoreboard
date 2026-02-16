@@ -1,7 +1,7 @@
 package com.dev.tennisscoreboard.controller;
 
 import com.dev.tennisscoreboard.exception.ValidationException;
-import com.dev.tennisscoreboard.service.MatchesService;
+import com.dev.tennisscoreboard.service.FinishedMatchesPersistenceService;
 import com.dev.tennisscoreboard.util.Converter;
 import com.dev.tennisscoreboard.util.JSPUtil;
 import com.dev.tennisscoreboard.util.ValidateUtil;
@@ -17,7 +17,8 @@ import java.io.IOException;
 
 @WebServlet("/matches")
 public class MatchesServlet extends HttpServlet {
-    private static final MatchesService matchesService = MatchesService.getInstance();
+    private static final FinishedMatchesPersistenceService finishedMatchesPersistenceService
+            = FinishedMatchesPersistenceService.getInstance();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -27,18 +28,18 @@ public class MatchesServlet extends HttpServlet {
 
         try {
             if (namePlayer == null) {
-                req.setAttribute("matches", matchesService.getMatchesPage(currentPage));
+                req.setAttribute("matches", finishedMatchesPersistenceService.getMatchesPage(currentPage));
             } else {
                 if (namePlayer.isBlank()) {
-                    req.setAttribute("matches", matchesService.getMatchesPage(START_PAGE));
+                    req.setAttribute("matches", finishedMatchesPersistenceService.getMatchesPage(START_PAGE));
                 } else {
                     ValidateUtil.validateName(namePlayer.strip());
-                    req.setAttribute("matches", matchesService.getMatchesByPlayerName(
+                    req.setAttribute("matches", finishedMatchesPersistenceService.getMatchesByPlayerName(
                             Converter.convertNameForSql(namePlayer.strip()), currentPage));
                 }
             }
         } catch (ValidationException e) {
-            req.setAttribute("matches", matchesService.getEmptyMatch());
+            req.setAttribute("matches", finishedMatchesPersistenceService.getEmptyMatch());
         } finally {
             req.getRequestDispatcher(JSPUtil.getJSPPath("matches")).forward(req, resp);
         }
