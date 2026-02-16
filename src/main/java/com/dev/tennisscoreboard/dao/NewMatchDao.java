@@ -27,7 +27,11 @@ public class NewMatchDao {
             preparedStatement.executeUpdate();
 
             ResultSet resultSet = preparedStatement.getGeneratedKeys();
-            return resultSet.getInt(1);
+            int id = 0;
+            if (resultSet.next()) {
+                id = resultSet.getInt(1);
+            }
+            return id;
 
         } catch (SQLException e) {
             throw new RuntimeException("Error saving new player", e);
@@ -39,8 +43,12 @@ public class NewMatchDao {
         PreparedStatement preparedStatement = connection.prepareStatement(FIND_BY_NAME)) {
             preparedStatement.setString(1, name);
 
+            Optional<Player> player = Optional.empty();
             ResultSet resultSet = preparedStatement.executeQuery();
-            return Optional.of(new Player(resultSet.getInt("id"), resultSet.getString("name")));
+            if (resultSet.next()) {
+                return Optional.of(new Player(resultSet.getInt("id"), resultSet.getString("name")));
+            }
+            return player;
 
         } catch (SQLException e) {
             throw new RuntimeException("Error finding player by name", e);

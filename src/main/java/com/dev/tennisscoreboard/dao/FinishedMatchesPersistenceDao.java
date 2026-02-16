@@ -106,7 +106,7 @@ public class FinishedMatchesPersistenceDao {
             ResultSet resultSet = preparedStatement.executeQuery();
 
             while (resultSet.next()) {
-                getFinishedMatch(resultSet);
+                matches.add(getFinishedMatch(resultSet));
             }
             return matches;
         } catch (SQLException e) {
@@ -122,7 +122,6 @@ public class FinishedMatchesPersistenceDao {
             preparedStatement.setObject(1, uuid);
             ResultSet resultSet = preparedStatement.executeQuery();
 
-            //todo написать маппер
             if (resultSet.next()) {
                 return Optional.of(getFinishedMatch(resultSet));
             }
@@ -168,22 +167,6 @@ public class FinishedMatchesPersistenceDao {
                 player2,
                 winner);
     }
-
-//    public String getName(int playerId) {
-//        String playerName = "";
-//        try (Connection connection = ConnectionManager.get();
-//             PreparedStatement statement = connection.prepareStatement(FIND_PLAYER_BY_ID)) {
-//            statement.setInt(1, playerId);
-//            ResultSet resultSet = statement.executeQuery();
-//            if (resultSet.next()) {
-//                playerName = resultSet.getString(1); //todo возвращать Optional
-//            }
-//        } catch (SQLException e) {
-//            throw new RuntimeException(e);
-//        }
-//        return playerName;
-
-//    }
 
     public long getCount() {
         try(Connection connection = ConnectionManager.get();
