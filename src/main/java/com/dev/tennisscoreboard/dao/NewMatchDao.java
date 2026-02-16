@@ -1,5 +1,6 @@
 package com.dev.tennisscoreboard.dao;
 
+import com.dev.tennisscoreboard.exception.DaoException;
 import com.dev.tennisscoreboard.model.Player;
 import com.dev.tennisscoreboard.util.ConnectionManager;
 
@@ -36,7 +37,7 @@ public class NewMatchDao {
             return id;
 
         } catch (SQLException e) {
-            throw new RuntimeException("Error saving new player", e);
+            throw new DaoException("Error saving new player", e);
         }
     }
 
@@ -53,7 +54,7 @@ public class NewMatchDao {
             return player;
 
         } catch (SQLException e) {
-            throw new RuntimeException("Error finding player by name", e);
+            throw new DaoException("Error finding player by name", e);
         }
     }
 }
