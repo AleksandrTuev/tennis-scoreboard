@@ -10,6 +10,8 @@ import java.util.UUID;
 
 public class NewMatchService {
     private static final NewMatchService INSTANCE = new NewMatchService();
+    private static final OngoingMatchesService ongoingMatchesService = OngoingMatchesService.getInstance();
+    private static final NewMatchDao newMatchDao = NewMatchDao.getInstance();
 
     private NewMatchService() {
     }
@@ -19,29 +21,24 @@ public class NewMatchService {
     }
 
     public String createNewMatch(final String namePlayer1, final String namePlayer2) {
-        try {
-            UUID uuid = UUID.randomUUID();
+        UUID uuid = UUID.randomUUID();
 
-            Player playerOne = getPlayer(namePlayer1);
-            Player playerTwo = getPlayer(namePlayer2);
+        Player playerOne = getPlayer(namePlayer1);
+        Player playerTwo = getPlayer(namePlayer2);
 
-            Match match = new Match(uuid, playerOne, playerTwo,new Score()); //todo test
-            OngoingMatchesService.getInstance().saveMatch(match);
+        Match match = new Match(uuid, playerOne, playerTwo,new Score());
+        ongoingMatchesService.saveMatch(match);
 
-            return uuid.toString();
-
-        } catch (IllegalArgumentException e) {
-            throw new RuntimeException(e);
-        }
+        return uuid.toString();
     }
 
     public Player getPlayer(String name) {
-        Optional<Player> player = NewMatchDao.getInstance().findByName(name);
+        Optional<Player> player = newMatchDao.findByName(name);
         return player.orElseGet(() -> createPlayer(name));
     }
 
     private Player createPlayer(String namePlayer) {
-        int id = NewMatchDao.getInstance().savePlayer(namePlayer);
+        int id = newMatchDao.savePlayer(namePlayer);
         return new Player(id, namePlayer);
     }
 }

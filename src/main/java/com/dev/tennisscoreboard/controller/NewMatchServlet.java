@@ -1,6 +1,5 @@
 package com.dev.tennisscoreboard.controller;
 
-import com.dev.tennisscoreboard.exception.ValidationException;
 import com.dev.tennisscoreboard.service.NewMatchService;
 import com.dev.tennisscoreboard.util.JSPUtil;
 import com.dev.tennisscoreboard.util.Converter;
@@ -21,22 +20,16 @@ public class NewMatchServlet extends HttpServlet {
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        String namePlayerOne = req.getParameter("playerOne").toLowerCase();
+        String namePlayerTwo = req.getParameter("playerTwo").toLowerCase();
 
-        try {
-            String namePlayerOne = req.getParameter("playerOne").toLowerCase();
-            String namePlayerTwo = req.getParameter("playerTwo").toLowerCase();
+        ValidateUtil.validateNames(namePlayerOne, namePlayerTwo);
 
-            ValidateUtil.validateNames(namePlayerOne, namePlayerTwo);
+        String matchId = NewMatchService.getInstance()
+                .createNewMatch(Converter.convertNameForSql(namePlayerOne), Converter.convertNameForSql(namePlayerTwo));
 
-            String matchId = NewMatchService.getInstance()
-                    .createNewMatch(Converter.convertNameForSql(namePlayerOne), Converter.convertNameForSql(namePlayerTwo));
-
-            req.setAttribute("matchId", matchId);
-            resp.sendRedirect("match-score?uuid=" + matchId);
-        } catch (ValidationException e) {
-            req.setAttribute("error", e.getMessage());
-            req.getRequestDispatcher(JSPUtil.getJSPPath("new-match")).forward(req, resp);
-        }
+        req.setAttribute("matchId", matchId);
+        resp.sendRedirect("match-score?uuid=" + matchId);
     }
 }
