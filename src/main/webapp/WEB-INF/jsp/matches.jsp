@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <html>
@@ -53,55 +53,69 @@
         </a>
       </div>
     </div>
-
-    <table class="table-matches">
-      <tr>
-          <th>Player One</th>
-          <th>Player Two</th>
-          <th>Winner</th>
-      </tr>
-      <c:forEach var="match" items="${requestScope.matches.data}" >
-        <tr>
-          <td>${match.playerOne.name}</td>
-          <td>${match.playerTwo.name}</td>
-          <td><span class="winner-name-td">${match.winner.name}</span></td>
-        </tr>
-      </c:forEach>
-    </table>
-
-    <div class="pagination">
-      <c:if test="${requestScope.matches.currentPage > 1}">
-        <c:url var="prevPageUrl" value="/matches">
-          <c:param name="page" value="${requestScope.matches.currentPage - 1}" />
-            <c:if test="${not empty param.filter_by_player_name}">
-                <c:param name="filter_by_player_name" value="${param.filter_by_player_name}" />
+    <c:if test="${not empty error}">
+      <div class="alert-error" style="color: red; margin-bottom: 20px;">
+        <strong>Error:</strong> ${fn:escapeXml(error)}
+      </div>
+    </c:if>
+      <c:choose>
+        <c:when test="${empty requestScope.matches.data and empty error}">
+          <p>No matches were found for your request</p>
+        </c:when>
+        <c:when test="${not empty requestScope.matches.data}">
+          <table class="table-matches">
+            <thead>
+              <tr>
+                <th>Player One</th>
+                <th>Player Two</th>
+                <th>Winner</th>
+              </tr>
+            </thead>
+            <thead>
+            <c:forEach var="match" items="${requestScope.matches.data}" >
+              <tr>
+                <td>${match.playerOne.name}</td>
+                <td>${match.playerTwo.name}</td>
+                <td><span class="winner-name-td">${match.winner.name}</span></td>
+              </tr>
+            </c:forEach>
+            </thead>
+          </table>
+          <div class="pagination">
+            <c:if test="${requestScope.matches.currentPage > 1}">
+              <c:url var="prevPageUrl" value="/matches">
+                <c:param name="page" value="${requestScope.matches.currentPage - 1}" />
+                <c:if test="${not empty param.filter_by_player_name}">
+                  <c:param name="filter_by_player_name" value="${param.filter_by_player_name}" />
+                </c:if>
+              </c:url>
+              <a class="prev" href="${prevPageUrl}"> < </a>
             </c:if>
-        </c:url>
-        <a class="prev" href="${prevPageUrl}"> < </a>
-      </c:if>
 
-      <c:set var="begin" value="${requestScope.matches.currentPage - 1 > 0 ? requestScope.matches.currentPage - 1 : 1}" />
-      <c:set var="end" value="${begin + 2 > requestScope.matches.totalPages ? requestScope.matches.totalPages : begin + 2}" />
+            <c:set var="begin" value="${requestScope.matches.currentPage - 1 > 0 ? requestScope.matches.currentPage - 1 : 1}" />
+            <c:set var="end" value="${begin + 2 > requestScope.matches.totalPages ? requestScope.matches.totalPages : begin + 2}" />
 
-      <c:forEach begin="${begin}" end="${end}" var="i">
-        <c:url var="iPageUrl" value="/matches">
-          <c:param name="page" value="${i}" />
-          <c:param name="filter_by_player_name" value="${param.filter_by_player_name}" />
-        </c:url>
-        <a class="num-page ${requestScope.matches.currentPage == i ? 'current' : ''}"
-           href="${iPageUrl}">${i}</a>
-      </c:forEach>
-
-      <c:if test="${requestScope.matches.currentPage * requestScope.matches.pageSize < requestScope.matches.totalElements}">
-        <c:url var="nextPageUrl" value="/matches">
-            <c:param name="page" value="${requestScope.matches.currentPage + 1}" />
-            <c:if test="${not empty param.filter_by_player_name}">
+            <c:forEach begin="${begin}" end="${end}" var="i">
+              <c:url var="iPageUrl" value="/matches">
+                <c:param name="page" value="${i}" />
                 <c:param name="filter_by_player_name" value="${param.filter_by_player_name}" />
+              </c:url>
+              <a class="num-page ${requestScope.matches.currentPage == i ? 'current' : ''}"
+                 href="${iPageUrl}">${i}</a>
+            </c:forEach>
+
+            <c:if test="${requestScope.matches.currentPage * requestScope.matches.pageSize < requestScope.matches.totalElements}">
+              <c:url var="nextPageUrl" value="/matches">
+                <c:param name="page" value="${requestScope.matches.currentPage + 1}" />
+                <c:if test="${not empty param.filter_by_player_name}">
+                  <c:param name="filter_by_player_name" value="${param.filter_by_player_name}" />
+                </c:if>
+              </c:url>
+              <a class="prev" href="${nextPageUrl}"> > </a>
             </c:if>
-        </c:url>
-        <a class="prev" href="${nextPageUrl}"> > </a>
-      </c:if>
-    </div>
+          </div>
+        </c:when>
+      </c:choose>
   </div>
 </main>
 <footer>

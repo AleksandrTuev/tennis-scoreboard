@@ -39,7 +39,7 @@ public class MatchesServlet extends HttpServlet {
                 }
             }
         } catch (ValidationException e) {
-            req.setAttribute("matches", finishedMatchesPersistenceService.getEmptyMatch());
+            req.setAttribute("error", e.getMessage());
         } finally {
             req.getRequestDispatcher(JSPUtil.getJSPPath("matches")).forward(req, resp);
         }

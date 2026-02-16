@@ -31,12 +31,12 @@ public class FinishedMatchesPersistenceService {
         finishedMatchesPersistenceDao.saveFinishedMatch(match.getUuid(), playerOneId, playerTwoId, winnerPlayerId);
     }
 
-    public FinishedMatchDto getMatch(UUID matchId) {
-        if (finishedMatchesPersistenceDao.findFinishedMatchByUuid(matchId).isEmpty()) {
-            throw new MatchNotFoundException("Match not found in database");
-        }
-        return FinishedMatchMapper.INSTANCE.toDto(finishedMatchesPersistenceDao.findFinishedMatchByUuid(matchId).get());
-    }
+//    public FinishedMatchDto getMatch(UUID matchId) {
+//        if (finishedMatchesPersistenceDao.findFinishedMatchByUuid(matchId).isEmpty()) {
+//            throw new MatchNotFoundException("Match not found in database");
+//        }
+//        return FinishedMatchMapper.INSTANCE.toDto(finishedMatchesPersistenceDao.findFinishedMatchByUuid(matchId).get());
+//    }
 
     public PageResponseDto<FinishedMatchDto> getMatchesPage(int page) {
         List<FinishedMatchDto> matches = FinishedMatchMapper.INSTANCE.toDtoList(finishedMatchesPersistenceDao.findAll(page, LIMIT));
