@@ -1,7 +1,9 @@
 package com.dev.tennisscoreboard.util;
 
+import lombok.experimental.UtilityClass;
+
+@UtilityClass
 public class Converter {
-    private Converter() {}
 
     public static String convertNameForSql(String playerName) {
         String[] parts = playerName.split(" ");

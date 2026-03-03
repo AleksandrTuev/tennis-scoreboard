@@ -1,12 +1,12 @@
 package com.dev.tennisscoreboard.util;
 
 import com.dev.tennisscoreboard.exception.ValidationException;
+import lombok.experimental.UtilityClass;
 
 import static com.dev.tennisscoreboard.util.ProjectConstants.MAX_NAME_LENGTH;
 
+@UtilityClass
 public class ValidateUtil {
-
-    private ValidateUtil() {}
 
     public static void validateNames(String name1, String name2) {
         validateName(name1);
