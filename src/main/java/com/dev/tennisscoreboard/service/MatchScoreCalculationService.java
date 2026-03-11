@@ -36,8 +36,8 @@ public class MatchScoreCalculationService {
         try {
             this.match = ongoingMatchesService.getMatch(uuid);
             isPlayerOneServes(match, playerId);
-            this.playerOneId = match.getPlayerOne().id();
-            this.playerTwoId = match.getPlayerTwo().id();
+            this.playerOneId = match.getPlayerOne().getId();
+            this.playerTwoId = match.getPlayerTwo().getId();
             this.score = match.getScore();
         } catch (NullPointerException e) {
             throw new MatchNotFoundException("Match not found", e);
@@ -45,7 +45,7 @@ public class MatchScoreCalculationService {
     }
 
     private void isPlayerOneServes(Match match, int playerId) {
-        this.playerOneServer = match.getPlayerOne().id() == playerId;
+        this.playerOneServer = match.getPlayerOne().getId() == playerId;
     }
 
     private void addPoint() {

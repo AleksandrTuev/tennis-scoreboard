@@ -1,6 +1,6 @@
 package com.dev.tennisscoreboard.service;
 
-import com.dev.tennisscoreboard.dao.NewMatchDao;
+import com.dev.tennisscoreboard.dao.PlayerRepository;
 import com.dev.tennisscoreboard.model.Match;
 import com.dev.tennisscoreboard.model.Player;
 import com.dev.tennisscoreboard.score.Score;
@@ -11,7 +11,8 @@ import java.util.UUID;
 public class NewMatchService {
     private static final NewMatchService INSTANCE = new NewMatchService();
     private static final OngoingMatchesService ongoingMatchesService = OngoingMatchesService.getInstance();
-    private static final NewMatchDao newMatchDao = NewMatchDao.getInstance();
+//    private static final NewMatchDao newMatchDao = NewMatchDao.getInstance();
+    private final PlayerRepository playerRepository = new PlayerRepository();
 
     private NewMatchService() {
     }
@@ -33,12 +34,15 @@ public class NewMatchService {
     }
 
     public Player getPlayer(String name) {
-        Optional<Player> player = newMatchDao.findByName(name);
+//        Optional<Player> player = newMatchDao.findByName(name);
+//        return player.orElseGet(() -> createPlayer(name));
+        Optional<Player> player = playerRepository.findByName(name);
         return player.orElseGet(() -> createPlayer(name));
     }
 
-    private Player createPlayer(String namePlayer) {
-        int id = newMatchDao.savePlayer(namePlayer);
-        return new Player(id, namePlayer);
+    private Player createPlayer(String name) {
+//        int id = newMatchDao.savePlayer(name);
+        int id = playerRepository.save(name);
+        return new Player(id, name);
     }
 }

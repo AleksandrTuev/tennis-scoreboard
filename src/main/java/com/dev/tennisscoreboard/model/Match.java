@@ -1,13 +1,12 @@
 package com.dev.tennisscoreboard.model;
 
 import com.dev.tennisscoreboard.score.Score;
+import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.UUID;
 
-@Setter
-@Getter
-@ToString
+@Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class Match {
