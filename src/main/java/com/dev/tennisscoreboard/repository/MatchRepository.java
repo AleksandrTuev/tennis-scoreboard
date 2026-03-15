@@ -1,4 +1,4 @@
-package com.dev.tennisscoreboard.dao;
+package com.dev.tennisscoreboard.repository;
 
 import com.dev.tennisscoreboard.exception.DaoException;
 import com.dev.tennisscoreboard.model.FinishedMatch;
@@ -9,7 +9,14 @@ import org.hibernate.Transaction;
 import java.util.List;
 
 public class MatchRepository {
-    //todo singleton?
+    private static final MatchRepository INSTANCE = new MatchRepository();
+
+    private MatchRepository() {
+    }
+
+    public static MatchRepository getInstance() {
+        return INSTANCE;
+    }
 
     public void save(FinishedMatch match) {
         try (Session session = HibernateSessionFactory.getSession()) {
@@ -49,7 +56,6 @@ public class MatchRepository {
     }
 
     public List<FinishedMatch> findAllByFilter(String playerName, int page, int limit) {
-        //todo попробовать избавиться от бойлер плейта
         try (Session session = HibernateSessionFactory.getSession()) {
             session.setDefaultReadOnly(true);
 
@@ -84,6 +90,7 @@ public class MatchRepository {
                         .list()
                         .size();
                 transaction.commit();
+
                 return count;
             } catch (Exception e) {
                 if (transaction.isActive()) transaction.rollback();
@@ -105,6 +112,7 @@ public class MatchRepository {
                         .list()
                         .size();
                 transaction.commit();
+
                 return count;
             } catch (Exception e) {
                 if (transaction.isActive()) transaction.rollback();

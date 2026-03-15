@@ -48,7 +48,7 @@ public class MatchScoreCalculationService {
         this.playerOneServer = match.getPlayerOne().getId() == playerId;
     }
 
-    private void addPoint() {
+    public void addPoint() {
         if (playerOneServer) {
             score.addPlayerOnePoint();
         } else {
@@ -64,7 +64,7 @@ public class MatchScoreCalculationService {
         }
     }
 
-    private void addGame() {
+    public void addGame() {
         score.resetPoints();
 
         if (playerOneServer) {
@@ -154,7 +154,7 @@ public class MatchScoreCalculationService {
         }
     }
 
-    private void addSet() {
+    public void addSet() {
         score.resetPoints();
         score.resetGames();
 

@@ -1,6 +1,6 @@
 package com.dev.tennisscoreboard.service;
 
-import com.dev.tennisscoreboard.dao.MatchRepository;
+import com.dev.tennisscoreboard.repository.MatchRepository;
 import com.dev.tennisscoreboard.dto.FinishedMatchDto;
 import com.dev.tennisscoreboard.dto.PageResponseDto;
 import com.dev.tennisscoreboard.mapper.FinishedMatchMapper;
@@ -9,6 +9,7 @@ import com.dev.tennisscoreboard.model.Match;
 import com.dev.tennisscoreboard.model.Player;
 
 import java.util.List;
+import java.util.UUID;
 
 import static com.dev.tennisscoreboard.util.ProjectConstants.LIMIT;
 
@@ -16,7 +17,7 @@ public class FinishedMatchesPersistenceService {
     private static final FinishedMatchesPersistenceService INSTANCE = new FinishedMatchesPersistenceService();
 //    private final FinishedMatchesRepository finishedMatchesRepository
 //            = FinishedMatchesPersistenceDao.getInstance();
-    private final MatchRepository matchRepository = new MatchRepository();
+    private final MatchRepository matchRepository = MatchRepository.getInstance();
 
     private FinishedMatchesPersistenceService() {}
 
@@ -25,8 +26,12 @@ public class FinishedMatchesPersistenceService {
     }
 
     public void saveMatch(Match match, int winnerPlayerId) {
-        int playerOneId = match.getPlayerOne().getId();
-        int playerTwoId = match.getPlayerTwo().getId();
+        UUID uuid = match.getUuid();
+        Player playerOne = match.getPlayerOne();
+        Player playerTwo = match.getPlayerTwo();
+
+        int playerOneId = playerOne.getId();
+//        int playerTwoId = match.getPlayerTwo().getId();
 
 //        finishedMatchesPersistenceDao.saveFinishedMatch(match.getUuid(), playerOneId, playerTwoId, winnerPlayerId);
         Player winner;
@@ -35,7 +40,10 @@ public class FinishedMatchesPersistenceService {
         } else {
             winner = match.getPlayerTwo();
         }
-        matchRepository.save(new FinishedMatch(match.getUuid(), match.getPlayerOne(), match.getPlayerTwo(), winner));
+
+        FinishedMatch finishedMatch = new FinishedMatch(uuid, playerOne, playerTwo, winner);
+
+        matchRepository.save(finishedMatch);
     }
 
     public PageResponseDto<FinishedMatchDto> getMatchesPage(int page) {
