@@ -35,14 +35,6 @@ public class OngoingMatchesService {
         }
     }
 
-    public Match getMatch(final UUID id) {
-        try {
-            return ongoingMatches.get(id);
-        } catch (NullPointerException e) {
-            throw new MatchNotFoundException("No ongoing match found with id " + id, e);
-        }
-    }
-
     public MatchDto deleteMatch(final UUID uuid) {
         if (existsMatch(uuid)) {
             return MatchMapper.INSTANCE.toDto(ongoingMatches.remove(uuid));
