@@ -10,7 +10,7 @@ import java.util.UUID;
 
 public class NewMatchService {
     private static final NewMatchService INSTANCE = new NewMatchService();
-    private static final OngoingMatchesService ongoingMatchesService = OngoingMatchesService.getInstance();
+    private final OngoingMatchesService ongoingMatchesService = OngoingMatchesService.getInstance();
     private final PlayerRepository playerRepository = PlayerRepository.getInstance();
 
     private NewMatchService() {

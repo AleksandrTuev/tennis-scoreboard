@@ -56,7 +56,8 @@ public class OngoingMatchesService {
     }
 
     public void updateMatch(final UUID uuid, int playerId) {
-        matchScoreCalculationService.calculateMatchScore(uuid, playerId);
+        Match match = ongoingMatches.get(uuid);
+        matchScoreCalculationService.calculateMatchScore(match, playerId);
     }
 
     public boolean existsMatch(final UUID id) {

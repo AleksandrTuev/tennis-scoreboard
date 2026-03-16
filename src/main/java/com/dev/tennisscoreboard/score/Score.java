@@ -1,5 +1,6 @@
 package com.dev.tennisscoreboard.score;
 
+import com.dev.tennisscoreboard.util.ProjectConstants;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -21,14 +22,14 @@ public class Score {
 
     public Score() {
         playerOnePoints = Point.ZERO;
-        playerOneGames = 0;
-        playerOneSets = 0;
+        playerOneGames = ProjectConstants.INITIAL_GAME_SCORE;
+        playerOneSets = ProjectConstants.INITIAL_GAME_SCORE;
         playerTwoPoints = Point.ZERO;
-        playerTwoGames = 0;
-        playerTwoSets = 0;
+        playerTwoGames = ProjectConstants.INITIAL_GAME_SCORE;
+        playerTwoSets = ProjectConstants.INITIAL_GAME_SCORE;
 
-        playerOneTieBreakPoints = 0;
-        playerTwoTieBreakPoints = 0;
+        playerOneTieBreakPoints = ProjectConstants.INITIAL_GAME_SCORE;
+        playerTwoTieBreakPoints = ProjectConstants.INITIAL_GAME_SCORE;
     }
 
     public void addPlayerOnePoint() {
@@ -74,13 +75,13 @@ public class Score {
     public void resetPoints() {
         playerOnePoints = Point.ZERO;
         playerTwoPoints = Point.ZERO;
-        playerOneTieBreakPoints = 0;
-        playerTwoTieBreakPoints = 0;
+        playerOneTieBreakPoints = ProjectConstants.INITIAL_GAME_SCORE;
+        playerTwoTieBreakPoints = ProjectConstants.INITIAL_GAME_SCORE;
     }
 
     public void resetGames() {
-        playerOneGames = 0;
-        playerTwoGames = 0;
+        playerOneGames = ProjectConstants.INITIAL_GAME_SCORE;
+        playerTwoGames = ProjectConstants.INITIAL_GAME_SCORE;
     }
 
     public boolean isFinished() {

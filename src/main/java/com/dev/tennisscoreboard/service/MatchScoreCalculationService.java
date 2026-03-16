@@ -4,9 +4,9 @@ import com.dev.tennisscoreboard.exception.MatchNotFoundException;
 import com.dev.tennisscoreboard.model.Match;
 import com.dev.tennisscoreboard.score.Point;
 import com.dev.tennisscoreboard.score.Score;
+import lombok.Getter;
 
-import java.util.UUID;
-
+@Getter
 public class MatchScoreCalculationService {
     private static final MatchScoreCalculationService INSTANCE = new MatchScoreCalculationService();
 
@@ -26,16 +26,20 @@ public class MatchScoreCalculationService {
         return INSTANCE;
     }
 
-    public void calculateMatchScore(UUID uuid, int playerId) {
-        initializeVariables(uuid, playerId);
+    public void calculateMatchScore(Match match, int playerId) {
+        initializeVariables(match, playerId);
+        increase();
+    }
+
+    public void increase() {
         checkSets();
         checkGames();
     }
 
-    private void initializeVariables(UUID uuid, int playerId) {
+    public void initializeVariables(Match match, int playerId) {
         try {
-            this.match = ongoingMatchesService.getMatch(uuid);
-            isPlayerOneServes(match, playerId);
+            this.match = match;
+            this.playerOneServer = isPlayerOneServes(match, playerId);
             this.playerOneId = match.getPlayerOne().getId();
             this.playerTwoId = match.getPlayerTwo().getId();
             this.score = match.getScore();
@@ -44,11 +48,11 @@ public class MatchScoreCalculationService {
         }
     }
 
-    private void isPlayerOneServes(Match match, int playerId) {
-        this.playerOneServer = match.getPlayerOne().getId() == playerId;
+    private boolean isPlayerOneServes(Match match, int playerId) {
+        return match.getPlayerOne().getId() == playerId;
     }
 
-    public void addPoint() {
+    private void addPoint() {
         if (playerOneServer) {
             score.addPlayerOnePoint();
         } else {
@@ -64,7 +68,7 @@ public class MatchScoreCalculationService {
         }
     }
 
-    public void addGame() {
+    private void addGame() {
         score.resetPoints();
 
         if (playerOneServer) {
@@ -82,7 +86,7 @@ public class MatchScoreCalculationService {
                 addTieBreakPoints();
             } else {
                 if (playerOneServer) {
-                    if (score.getPlayerOneTieBreakPoints() == 7) {
+                    if (score.getPlayerOneTieBreakPoints() >= 7) {
                         addSet();
                     }
                 } else {
@@ -154,7 +158,7 @@ public class MatchScoreCalculationService {
         }
     }
 
-    public void addSet() {
+    private void addSet() {
         score.resetPoints();
         score.resetGames();
 
