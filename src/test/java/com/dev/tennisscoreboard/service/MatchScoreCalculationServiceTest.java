@@ -16,38 +16,32 @@ class MatchScoreCalculationServiceTest {
             .getInstance();
     private Match match;
     private Player playerOne;
-    private Player playerTwo;
-    private Score score;
 
     @BeforeEach
     void setUp() {
         playerOne = new Player(1, "Ivan");
-        playerTwo = new Player(2, "Vlad");
-        score = new Score();
-        match = new Match(UUID.randomUUID(), playerOne, playerTwo, score);
+        Player playerTwo = new Player(2, "Vlad");
+        match = new Match(UUID.randomUUID(), playerOne, playerTwo, new Score());
     }
 
     @Test
     void shouldIncrementPointsFromZeroToFifteen() {
-        //0 - 15
         matchScoreCalculationService.initializeVariables(match, playerOne.getId());
-        addPoints(1);
+        addPoints(true, 1);
         assertEquals(Point.FIFTEEN, match.getScore().getPlayerOnePoints());
     }
 
     @Test
     void shouldIncrementPointsFromFortyToAdvantage () {
-        //40 - AD
         matchScoreCalculationService.initializeVariables(match, playerOne.getId());
-        addPoints(4);
+        addPoints(true,4);
         assertEquals(Point.ADVANTAGE, match.getScore().getPlayerOnePoints());
     }
 
     @Test
     void shouldWinGameWhenPointWonAtFortyAndOpponentHasLess() {
-        //p1 - 40 / p2 < 40
         matchScoreCalculationService.initializeVariables(match, playerOne.getId());
-        addPoints(5);
+        addPoints(true,5);
         assertEquals(Point.ZERO, match.getScore().getPlayerOnePoints());
         assertEquals(1, match.getScore().getPlayerOneGames());
     }
@@ -55,21 +49,20 @@ class MatchScoreCalculationServiceTest {
     @Test
     void shouldSetAdvantageWhenPlayerWinsPointAtDeuce() {
         matchScoreCalculationService.initializeVariables(match, playerOne.getId());
-        match.getScore().setPlayerOnePoints(Point.FORTY);
-        match.getScore().setPlayerTwoPoints(Point.FORTY);
-        addPoints(1);
+        addPoints(true,3);
+        addPoints(false, 3);
+        addPoints(true,1);
         assertEquals(Point.ADVANTAGE, match.getScore().getPlayerOnePoints());
     }
 
     @Test
     void shouldReturnToDeuceWhenAdvantagePlayerLosesPoint() {
-        //p1 - 40 / p2 - AD -> DEUCE
         matchScoreCalculationService.initializeVariables(match, playerOne.getId());
-        addPoints(3);
+        addPoints(true,3);
         assertEquals(Point.FORTY, match.getScore().getPlayerOnePoints());
-        match.getScore().setPlayerTwoPoints(Point.ADVANTAGE);
+        addPoints(false, 4);
         assertEquals(Point.ADVANTAGE, match.getScore().getPlayerTwoPoints());
-        addPoints(1);
+        addPoints(true,1);
         assertEquals(Point.FORTY, match.getScore().getPlayerOnePoints());
         assertEquals(Point.FORTY, match.getScore().getPlayerTwoPoints());
     }
@@ -77,18 +70,17 @@ class MatchScoreCalculationServiceTest {
     @Test
     void shouldWinGameAfterAdvantageStatus() {
         matchScoreCalculationService.initializeVariables(match, playerOne.getId());
-        addPoints(3);
+        addPoints(true,3);
         assertEquals(Point.FORTY, match.getScore().getPlayerOnePoints());
-        match.getScore().setPlayerTwoPoints(Point.FIFTEEN);
-        addPoints(2);
+        addPoints(false, 1);
+        addPoints(true,2);
         assertEquals(1, match.getScore().getPlayerOneGames());
     }
 
     @Test
     void shouldWinSetWhenScoreIs_6_0() {
         matchScoreCalculationService.initializeVariables(match, playerOne.getId());
-        match.getScore().setPlayerOneGames(6);
-        addPoints(1);
+        addPoints(true,31);
         assertEquals(1, match.getScore().getPlayerOneSets());
         assertEquals(0, match.getScore().getPlayerTwoSets());
     }
@@ -96,9 +88,9 @@ class MatchScoreCalculationServiceTest {
     @Test
     void shouldContinueSetWhenScoreIs_5_5() {
         matchScoreCalculationService.initializeVariables(match, playerOne.getId());
-        match.getScore().setPlayerOneGames(5);
-        match.getScore().setPlayerTwoGames(5);
-        addPoints(1);
+        addPoints(true,15);
+        addPoints(false, 15);
+        addPoints(true,1);
         assertEquals(0, match.getScore().getPlayerOneSets());
         assertEquals(0, match.getScore().getPlayerOneTieBreakPoints());
         assertEquals(Point.FIFTEEN, match.getScore().getPlayerOnePoints());
@@ -107,26 +99,32 @@ class MatchScoreCalculationServiceTest {
     @Test
     void shouldStartTieBreakWhenScoreIs_6_6() {
         matchScoreCalculationService.initializeVariables(match, playerOne.getId());
-        match.getScore().setPlayerOneGames(6);
-        match.getScore().setPlayerTwoGames(6);
-        addPoints(1);
+        addPoints(true,30);
+        addPoints(false,30);
+        addPoints(true,1);
         assertEquals(1, match.getScore().getPlayerOneTieBreakPoints());
     }
 
     @Test
     void shouldWinTieBreakOnlyWithTwoPointsDifference() {
         matchScoreCalculationService.initializeVariables(match, playerOne.getId());
-        match.getScore().setPlayerOneGames(6);
-        match.getScore().setPlayerTwoGames(6);
-        match.getScore().setPlayerOneTieBreakPoints(9);
-        match.getScore().setPlayerTwoTieBreakPoints(7);
-        addPoints(1);
+        addPoints(true,30);
+        addPoints(false,30);
+        addPoints(true,9);
+        addPoints(false,7);
+        addPoints(true,1);
         assertEquals(1, match.getScore().getPlayerOneSets());
     }
 
-    void addPoints(int points) {
-        for (int i = 0; i < points; i++) {
-            matchScoreCalculationService.increase();
+    void addPoints(boolean isPlayerOneServes, int points) {
+        if (isPlayerOneServes) {
+            for (int i = 0; i < points; i++) {
+                matchScoreCalculationService.increase();
+            }
+        } else {
+            for (int i = 0; i < points; i++) {
+                match.getScore().count(false);
+            }
         }
     }
 }
