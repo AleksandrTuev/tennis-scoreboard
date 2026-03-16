@@ -1,13 +1,8 @@
 package com.dev.tennisscoreboard.dto;
 
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 
-@Getter
-@Setter
-@ToString
+@Data
 @NoArgsConstructor
 public class FinishedMatchDto {
     private PlayerDto playerOne;
