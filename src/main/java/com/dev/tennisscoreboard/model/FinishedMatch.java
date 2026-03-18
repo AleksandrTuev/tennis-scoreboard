@@ -15,7 +15,6 @@ public class FinishedMatch {
     private UUID id;
 
     @ManyToOne
-//    @JoinColumn (name = "player1", referencedColumnName = "id")
     @JoinColumn (name = "player1")
     private Player playerOne;
 

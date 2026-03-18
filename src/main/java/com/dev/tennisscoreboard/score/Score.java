@@ -2,7 +2,6 @@ package com.dev.tennisscoreboard.score;
 
 import com.dev.tennisscoreboard.util.ProjectConstants;
 import lombok.Getter;
-import lombok.Setter;
 import lombok.ToString;
 
 @Getter
